@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>nettest</title><script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script></head><body><pre id="o">testing…</pre><script>
+const o=document.getElementById('o'),L=[];const log=t=>{L.push(t);o.textContent=L.join('\n')};
+for(const u of['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']){const t0=performance.now();
+ const a=mqtt.connect(u,{reconnectPeriod:0,connectTimeout:9000}),b=mqtt.connect(u,{reconnectPeriod:0,connectTimeout:9000});const tp='dark-knight-game/v2/nettest'+Math.random().toString(36).slice(2,6);
+ b.on('connect',()=>b.subscribe(tp,()=>{a.on('connect',()=>{const s=performance.now();a.publish(tp,JSON.stringify({x:'y'.repeat(5000)}));b.on('message',()=>log(u+' OK roundtrip '+Math.round(performance.now()-s)+'ms, connect '+Math.round(s-t0)+'ms'))});if(a.connected)a.emit('connect')}));
+ a.on('error',e=>log(u+' ERR '+e.message));b.on('error',e=>log(u+' ERR '+e.message))}
+setTimeout(()=>log('done'),12000);
+</script></body></html>

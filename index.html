@@ -251,6 +251,7 @@ body.touch .abil{display:none}
 #heroB.ready{box-shadow:0 0 22px #ffd06099;border-color:var(--gold);animation:pulse 1s infinite alternate}
 #heroSeg button{padding:4px 8px;font-size:14px;min-height:36px}#heroD{font-size:13px;color:var(--mute);margin:0 0 4px;line-height:1.3}#cmd.min #heroSeg,#cmd.min #heroD{display:none}
 #cmO{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.35}
+#png{font-size:13px;color:var(--mute);margin-top:6px}#png b{color:var(--ink)}
 #cmd.min #shop,#cmd.min .seg,#cmd.min #cmQ{display:none}
 @media(max-width:700px){#cmd{top:auto;bottom:8px;right:8px;max-height:44vh}}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
@@ -269,6 +270,7 @@ body.touch .abil{display:none}
  <p id="heroD"></p>
  <div class="row"><button id="heroB">В бой героем</button><button id="rdyB" class="ghost">Готово</button></div>
  <div id="cmO"></div>
+ <div id="png"></div>
 </div>
 <div id="touch" hidden>
  <div id="joy"><i id="knob"></i></div>
@@ -1490,8 +1492,14 @@ let NET=null,NMUTE=0,waveOn=false,orderQ=[],ordT=0,planT=0,planToastT=0,netT=0;
 const NE=[],CMD=new Map();
 const isHost=()=>!!NET&&NET.role==='host',isClient=()=>!!NET&&NET.role==='client';
 function nev(a){if(NET&&NET.role==='host'&&!NMUTE&&NET.conns.size)NE.push(a)}
-function netSend(m,noRelay){if(!isHost())return;const brk=new Set();
- for(const c of NET.conns.values()){if(c.mq){brk.add(c.mq);continue}if(c.open)try{c.send(m)}catch(e){}}
+function mkFast(c,onMsg){try{const pc=c.peerConnection;if(!pc||c.fast)return;const f=pc.createDataChannel('fast',{negotiated:true,id:7,ordered:false,maxRetransmits:0});
+ f.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}onMsg(d)};c.fast=f}catch(e){}}
+function sendTo(c,m,str){if(c.mq){try{c.send(m)}catch(e){}return}
+ if(m.t==='s'||m.t==='PG'){const f=c.fast;if(f&&f.readyState==='open'){if(f.bufferedAmount<24000)try{f.send(str||JSON.stringify(m))}catch(e){}return}
+  const dc=c.dataChannel;if(dc&&dc.bufferedAmount>65536)return}
+ if(c.open)try{c.send(m)}catch(e){}}
+function netSend(m,noRelay){if(!isHost())return;const brk=new Set(),str=m.t==='s'?JSON.stringify(m):null;
+ for(const c of NET.conns.values()){if(c.mq){brk.add(c.mq);continue}sendTo(c,m,str)}
  if(brk.size&&!noRelay){let mm=m;if(m.t==='s'){mm=Object.assign({},m,{ev:NET.mqEv.splice(0).concat(m.ev)})}const s=JSON.stringify({all:1,m:mm});for(const b of brk)try{b.publish(MT(NET.code)+'/d',s)}catch(e){}}
  else if(brk.size&&m.t==='s')NET.mqEv.push(...m.ev)}
 const TI=Object.keys(TYPES),STL=['','wind','aim','charge','stun','slam','rec','cast','atk','dash','leap'];
@@ -1542,10 +1550,11 @@ function hostRoom(){
   if(peer){NET.peer=peer;
    peer.on('open',ready);
    peer.on('error',err=>{if(!NET||NET.peer!==peer)return;if(err.type==='unavailable-id'){for(const m of NET.mqs)m.end(true);peer.destroy();NET=null;hostRoom()}});
-   peer.on('connection',c=>{c.on('data',d=>hostMsg(c,d));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))})}}
+   peer.on('connection',c=>{c.on('open',()=>mkFast(c,d=>hostMsg(c,d)));c.on('data',d=>hostMsg(c,d));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))})}}
  setTimeout(()=>{if(!shown&&NET&&NET.code===code){mpMsg('Не удалось создать комнату: нет связи с сетевыми серверами. Проверь интернет.');leaveNet('Не удалось создать комнату: нет связи с сетевыми серверами. Проверь интернет.')}},12000);
 }
 function hostMsg(c,d){if(!d||typeof d!=='object')return;
+ if(d.t==='pg'){sendTo(c,{t:'PG',c:d.c});return}
  if(d.t==='hello'){if(c.slot){try{c.send({t:'w',s:c.slot,code:NET.code})}catch(e){}return}
   if(NET.conns.size>=3){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),400);return}
   let s=1;while(CMD.has(s))s++;c.slot=s;NET.conns.set(s,c);
@@ -1558,9 +1567,9 @@ function hostMsg(c,d){if(!d||typeof d!=='object')return;
  else if(d.t==='rdy'){cm.rdy=!cm.rdy}
  else if(d.t==='door'){cm.door=[0,1,2].includes(d.d)?d.d:0}
  else if(d.t==='hero'){const k=['hero','hinq','htem','hpri'].includes(d.k)?d.k:'hero';if(cm.val>=100&&!cm.hero&&(state==='play'||state==='intro')&&P&&!P.dead){
-  const e=spawnEnemy(k,cm.door),D=TYPES[k];e.dn=e.kn=null;e.owner=s;e.slot=s;e.hp=e.max=Math.round(D.hp*(1+.1*(wave-1)));e.dmg=D.dmg*(1+.06*(wave-1));e.m=1+.08*(wave-1);e.inp={};
+  const e=spawnEnemy(k,cm.door),D=TYPES[k];e.spd=D.spd;e.dn=e.kn=null;e.owner=s;e.slot=s;e.hp=e.max=Math.round(D.hp*(1+.1*(wave-1)));e.dmg=D.dmg*(1+.06*(wave-1));e.m=1+.08*(wave-1);e.inp={};
   const cp=e.g.getObjectByName('cape');if(cp)cp.material.color.setHex(SLOTC[s]);cm.hero=e;cm.val=0;banner(`${D.name} ${cm.name} вступает в бой!`);sfx('wave')}}
- else if(d.t==='i'){if(cm.hero&&!cm.hero.dead){const I=cm.hero.inp;if(cm.hero.dn==null){cm.hero.dn=d.dn|0;cm.hero.kn=d.kn|0}I.mx=+d.mx||0;I.mz=+d.mz||0;I.ang=+d.ang||0;I.atk=!!d.atk;I.blk=!!d.blk;I.dn=d.dn|0;I.kn=d.kn|0}}
+ else if(d.t==='i'){if(cm.hero&&!cm.hero.dead){const I=cm.hero.inp;if((d.q|0)<(I.q|0))return;I.q=d.q|0;if(cm.hero.dn==null){cm.hero.dn=d.dn|0;cm.hero.kn=d.kn|0}I.mx=+d.mx||0;I.mz=+d.mz||0;I.ang=+d.ang||0;I.atk=!!d.atk;I.blk=!!d.blk;I.dn=d.dn|0;I.kn=d.kn|0}}
 }
 function dropConn(c){if(c&&c.cid&&NET&&NET.mqc)NET.mqc.delete(c.cid);if(!NET||!c.slot||NET.conns.get(c.slot)!==c)return;NET.conns.delete(c.slot);const cm=CMD.get(c.slot);
  if(cm){if(cm.hero&&!cm.hero.dead){disposeEnt(cm.hero);cm.hero.dead=1;cm.hero.gone=1}orderQ=orderQ.filter(o=>o.s!==c.slot);toast(`${cm.name} покинул орден`)}CMD.delete(c.slot);lobbyRender()}
@@ -1573,17 +1582,17 @@ function hostNet(dt){
  const E=[];
  for(const e of ents){if(e.gone)continue;const p=pos(e);let f=0;
   if(e._mv)f|=1;if(e.arm==='raise')f|=2;if(e.swing>0)f|=4;if(e.dead)f|=8;if(e.guard)f|=16;if(e.hit>.07)f|=32;if(e.shield>0)f|=64;
-  const r=[e.id,TI.indexOf(e.type),+p.x.toFixed(2),+p.z.toFixed(2),+e.g.rotation.y.toFixed(2),Math.round(Math.max(0,e.hp)),Math.round(e.max),f,Math.max(0,STL.indexOf(e.st)),e.dead?+e.dt.toFixed(2):0,+p.y.toFixed(2)];
-  if(e===P)r.push(+Math.max(0,P.atk||0).toFixed(3),P.ci|0,P.spin>0?1:0,P.dash>0?1:0,P.inv>0?1:0);
-  else if(e.type==='xbow'&&e.laser)r.push(+e.ax.toFixed(1),+e.az.toFixed(1),+e.stT.toFixed(2));
-  else if(e.d.hh)r.push(e.slot);
+  const r=[e.id,TI.indexOf(e.type),Math.round(p.x*50),Math.round(p.z*50),Math.round(e.g.rotation.y*100),Math.round(Math.max(0,e.hp)),Math.round(e.max),f,Math.max(0,STL.indexOf(e.st)),e.dead?Math.round(e.dt*100):0,Math.round(p.y*50)];
+  if(e===P)r.push(Math.round(Math.max(0,P.atk||0)*1000),P.ci|0,P.spin>0?1:0,P.dash>0?1:0,P.inv>0?1:0);
+  else if(e.type==='xbow'&&e.laser)r.push(Math.round(e.ax*10),Math.round(e.az*10),Math.round(e.stT*100));
+  else if(e.d.hh)r.push(e.slot,(e.inp&&e.inp.q)|0);
   E.push(r)}
  const ch=ents.find(e=>e.type==='champ'&&!e.dead);
  const h={w:wave,T:+T.toFixed(1),k:kills,st:state==='pause'?'play':state,it:+IT.toFixed(2),dr:doors[0].open?1:0,si:+siegeI.toFixed(2),sh:+shake.toFixed(2),
   lv:UPS.map(u=>lv[u.id]).join(''),pt:Math.ceil(planT),pw:planWait()?1:0,wo:waveOn?1:0,ch:ch?+(ch.hp/ch.max).toFixed(3):-1,
   cm:[...CMD.values()].map(c=>({s:c.s,n:c.name,p:Math.floor(c.pts),v:Math.floor(c.val),r:c.rdy?1:0,h:c.hero&&!c.hero.dead?c.hero.id:0,q:orderQ.filter(o=>o.s===c.s).map(o=>o.u)}))};
- const m={t:'s',h,E,tl:[...TELES].filter(t=>t.s).map(t=>t.s),b:bolts.map(b=>[+b.m.position.x.toFixed(2),+b.m.position.z.toFixed(2),+b.m.rotation.y.toFixed(2)]),
-  r:rocks.filter(r=>r.m).map(r=>[+r.m.position.x.toFixed(2),+r.m.position.y.toFixed(2),+r.m.position.z.toFixed(2)]),o:orbs.map(o=>[+o.m.position.x.toFixed(2),+o.m.position.z.toFixed(2)]),ev:NE.splice(0)};
+ const m={t:'s',h,E,tl:[...TELES].filter(t=>t.s).map(t=>t.s),b:bolts.map(b=>[Math.round(b.m.position.x*50),Math.round(b.m.position.z*50),Math.round(b.m.rotation.y*100)]),
+  r:rocks.filter(r=>r.m).map(r=>[Math.round(r.m.position.x*50),Math.round(r.m.position.y*50),Math.round(r.m.position.z*50)]),o:orbs.map(o=>[Math.round(o.m.position.x*50),Math.round(o.m.position.z*50)]),ev:NE.splice(0)};
  NET.mqTick^=1;netSend(m,!!NET.mqTick);
  const now=performance.now();for(const c of NET.conns.values())if(c.mq&&c.last&&now-c.last>12000)c.close();
 }
@@ -1629,7 +1638,7 @@ function joinRoom(code){
  let peer;try{peer=new Peer(Object.assign({debug:0},ICE))}catch(e){fallback();return}
  my.peer=peer;setTimeout(fallback,5000);
  peer.on('open',()=>{if(NET!==my||my.relay)return;const c=peer.connect(PID(code),{serialization:'json',reliable:true});my.c=c;
-  c.on('open',()=>c.send({t:'hello',n:myName()}));c.on('data',clientMsg);
+  c.on('open',()=>{mkFast(c,clientMsg);c.send({t:'hello',n:myName()})});c.on('data',clientMsg);
   c.on('close',()=>{if(NET===my&&my.c===c&&my.slot)leaveNet('Связь с рыцарем потеряна.')})});
  peer.on('error',()=>fallback());
 }
@@ -1644,11 +1653,29 @@ function joinRelay(code,i){const my=NET;if(!my)return;
  cl.on('error',next);cl.on('close',()=>{if(NET===my&&my.slot&&my.mq===cl&&!my.leaving)leaveNet('Связь с сервером-посредником потеряна.')});
  setTimeout(next,9000)}
 function cSend(m){if(isClient()&&NET.c&&NET.c.open)try{NET.c.send(m)}catch(e){}}
+function cSendFast(m){const f=NET&&NET.c&&NET.c.fast;if(f&&f.readyState==='open'){if(f.bufferedAmount<16000)try{f.send(JSON.stringify(m))}catch(e){}return}cSend(m)}
+function heroAxes(){let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.z;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}return [mx,mz]}
+// the player's own hero moves instantly; the host's position is folded back in smoothly
+function predict(H,dt,snap){const r=snap&&snap.E.get(H.id);if(!r)return;
+ let p_=NET.pr;if(!p_||p_.id!==H.id)p_=NET.pr={id:H.id,x:r[2]/50,z:r[3]/50,hist:[],dash:0,dcd:0,dn:CI.dn};
+ const [mx,mz]=heroAxes(),l=Math.hypot(mx,mz);
+ if(useMouse){ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,aim))NET.ang=Math.atan2(aim.x-p_.x,aim.z-p_.z)}else if(l>.15)NET.ang=Math.atan2(mx,mz);
+ p_.dcd-=dt;if(CI.dn>p_.dn){p_.dn=CI.dn;if(p_.dcd<=0&&H.st!=='atk'){p_.dcd=2.2;p_.dash=.2;let dx=mx,dz=mz;if(l<.1){dx=Math.sin(NET.ang||0);dz=Math.cos(NET.ang||0)}const q=Math.hypot(dx,dz)||1;p_.cx=dx/q;p_.cz=dz/q}}
+ let dx=0,dz=0;
+ if(p_.dash>0){p_.dash-=dt;dx=p_.cx*17*dt;dz=p_.cz*17*dt}
+ else if(l>.1){const at=H.st==='atk',ty=H.type;const mul=(CI.blk&&(ty==='hero'||ty==='hpri')?.5:1)*(at?(ty==='htem'?.35:.45):1)*(ty==='hinq'&&(CI.atk||keys.Space)?.7:1);const sp=H.d.spd*mul;dx=mx*sp*dt;dz=mz*sp*dt}
+ p_.x+=dx;p_.z+=dz;p_.hist.push({q:NET.seq|0,dx,dz});if(p_.hist.length>150)p_.hist.splice(0,p_.hist.length-150);
+ const sq=r[12]|0;while(p_.hist.length&&p_.hist[0].q<=sq)p_.hist.shift();
+ const t_={x:r[2]/50,z:r[3]/50};for(const h of p_.hist){t_.x+=h.dx;t_.z+=h.dz}clampHall(t_);
+ const ex=t_.x-p_.x,ez=t_.z-p_.z;if(Math.hypot(ex,ez)>3){p_.x=t_.x;p_.z=t_.z}else{const kk=Math.min(1,dt*6);p_.x+=ex*kk;p_.z+=ez*kk}
+ const w={x:p_.x,z:p_.z};clampHall(w);p_.x=w.x;p_.z=w.z;
+ H.g.position.x=p_.x;H.g.position.z=p_.z;H._mv=l>.1||p_.dash>0?1:0;if(typeof NET.ang==='number')H.g.rotation.y=NET.ang}
 function clientMsg(d){if(!d||typeof d!=='object'||!NET)return;NET.lastMsg=performance.now();
  if(d.t==='w'){if(NET.slot)return;NET.slot=d.s;mpMsg('');document.body.classList.add('client','net');$('menu').hidden=true;$('lobby').hidden=false;lobbyRender()}
  else if(d.t==='full'){mpMsg('Комната заполнена: в ордене уже трое.');leaveNet('Комната заполнена: в ордене уже трое.')}
  else if(d.t==='start')cBegin(d.it);
  else if(d.t==='s')onSnap(d);
+ else if(d.t==='PG'){const v=performance.now()-d.c;if(v>=0&&v<5000)NET.rtt=NET.rtt?NET.rtt*.7+v*.3:v}
  else if(d.t==='over'){$('oH').textContent='Победа ордена!';$('oT').textContent=fmt(d.T);$('oW').textContent=d.w;$('oK').textContent=d.k;$('oC').textContent='—';
   $('oU').textContent=d.by?(d.hero?`Тёмного рыцаря сразил ${(d.hn||'герой').toLowerCase()} ${d.by}.`:`Рыцаря добили солдаты командира ${d.by}.`):'Тёмный рыцарь пал.';
   $('oB').textContent='Рыцарь может начать новую битву — ты подключишься автоматически.';$('again').hidden=true;$('over').hidden=false;$('cmd').hidden=true;$('touch').hidden=true;state='over'}}
@@ -1661,7 +1688,8 @@ function cBegin(it){
  if(IT>=6){doBurstFx();introSlow=0}
  shopRender();clock.getDelta()}
 function cEndIntro(){state='play';document.body.classList.remove('cine');setSub('');$('hud').hidden=false;$('cmd').hidden=false;}
-function onSnap(m){SB.push({t:performance.now(),E:new Map(m.E.map(r=>[r[0],r]))});if(SB.length>40)SB.shift();LS=m;LH=m.h;
+function onSnap(m){const now_=performance.now();if(NET.lst){const iv=now_-NET.lst;NET.iv=NET.iv?NET.iv*.9+iv*.1:iv;NET.jit=(NET.jit||0)*.9+Math.abs(iv-NET.iv)*.1;NET.idl=Math.max(45,Math.min(260,NET.iv*1.15+NET.jit*2.5+10))}NET.lst=now_;
+ SB.push({t:now_,E:new Map(m.E.map(r=>[r[0],r]))});if(SB.length>40)SB.shift();LS=m;LH=m.h;
  const h=m.h;wave=h.w;T=h.T;kills=h.k;siegeI=h.si;if(h.sh>.05)shake=Math.max(shake,h.sh*(myHero()?.7:.5));
  if(h.dr&&!doors[0].open&&state!=='intro'){doBurstFx();introSlow=0;shake=0}
  const L=h.lv.split('').map(Number);UPS.forEach((u,i)=>{lv[u.id]=L[i]|0});
@@ -1678,28 +1706,30 @@ function playEv(v){switch(v[0]){
  case'c':column(v[1],v[2]);break;case'x':explodeFx(v[1]);break;case'L':flashT=.5;sfx('thunder',null,.9);break}}
 const cPools={t:[],b:[],r:[],o:[]};
 function clientFrame(dt){
- if(NET.slot){NET.hb=(NET.hb||0)-dt;if(NET.hb<=0){NET.hb=2;cSend({t:'hb'})}if(performance.now()-NET.lastMsg>12000){leaveNet('Связь с рыцарем потеряна.');return}}
+ if(NET.slot){NET.hb=(NET.hb||0)-dt;if(NET.hb<=0){NET.hb=2;cSend({t:'hb'})}NET.pgT=(NET.pgT||0)-dt;if(NET.pgT<=0){NET.pgT=1;cSendFast({t:'pg',c:performance.now()})}if(performance.now()-NET.lastMsg>12000){leaveNet('Связь с рыцарем потеряна.');return}}
  if(state==='intro'){const prev=IT;IT+=dt*(introSlow>0?.3:1);if(introSlow>0)introSlow-=dt;introEvents(prev);if(!burstDone&&IT>=6)doBurstFx();
   setSub(IT>.3&&IT<2.4?'Полночь. Святой орден пришёл за твоим троном.':IT>2.9&&IT<5.9?'Таран бьёт в ворота…':'');if(IT>=8.8)cEndIntro()}
  if(state==='menu'){for(const e of ents){e.arm=null;if(e!==P)pose(e,false,dt)}return}
  if(!SB.length)return;
- const now=performance.now(),rt=now-(NET.mq?230:110);let a=SB[SB.length-1],b=a,k=1;
- for(let i=SB.length-1;i>0;i--){if(SB[i-1].t<=rt){a=SB[i-1];b=SB[i];k=Math.min(1,Math.max(0,(rt-a.t)/Math.max(1,b.t-a.t)));break}}
+ const now=performance.now(),rt=now-(NET.idl||(NET.mq?200:90));let a=SB[SB.length-1],b=a,k=1;
+ if(SB.length>1&&rt>=b.t){a=SB[SB.length-2];k=Math.min(1.5,(rt-a.t)/Math.max(1,b.t-a.t))}
+ else for(let i=SB.length-1;i>0;i--){if(SB[i-1].t<=rt){a=SB[i-1];b=SB[i];k=Math.min(1,Math.max(0,(rt-a.t)/Math.max(1,b.t-a.t)));break}}
  for(const [id,r] of b.E){let e=CE.get(id);
-  if(!e){if(GONE.has(id))continue;e=spawn(TI[r[1]],r[2],r[3]);e.id=id;CE.set(id,e);
+  if(!e){if(GONE.has(id))continue;e=spawn(TI[r[1]],r[2]/50,r[3]/50);e.id=id;CE.set(id,e);
    if(e.type==='player'){P=e;Object.assign(P,{atk:0,spin:0,dash:0,inv:0,ci:0,phase:0,hit:0});lvA={}}
    if(e.d.hh){e.slot=r[11];const cp=e.g.getObjectByName('cape');if(cp)cp.material.color.setHex(SLOTC[r[11]]||SLOTC[1])}}
   if(e.gone)continue;
-  const r0=a.E.get(id)||r;let da=r[4]-r0[4];da=Math.atan2(Math.sin(da),Math.cos(da));
+  const r0=a.E.get(id)||r;let da=(r[4]-r0[4])/100;da=Math.atan2(Math.sin(da),Math.cos(da));
   const f=r[7];
-  if(!(f&8)){e.g.position.set(r0[2]+(r[2]-r0[2])*k,r[10],r0[3]+(r[3]-r0[3])*k);e.g.rotation.y=r0[4]+da*k}
+  if(!(f&8)){e.g.position.set((r0[2]+(r[2]-r0[2])*k)/50,r[10]/50,(r0[3]+(r[3]-r0[3])*k)/50);e.g.rotation.y=r0[4]/100+da*Math.min(1,k)}
   e.hp=r[5];e.max=r[6];e._mv=f&1;e.arm=f&2?'raise':null;if(f&4)e.swing=.12;e.guard=!!(f&16);if((f&32)&&!e._h)e.hit=.14;e._h=f&32;e.shield=f&64?1:0;e.st=STL[r[8]]||'';
-  if((f&8)&&!e.dead){e.dead=1;e.dt=r[9]}
-  if(e===P){if(r[11]>0&&(P.atk<=0||r[12]!==P.ci))P.atk=r[11];P.ci=r[12];P.spin=r[13]?.3:0;P.dash=r[14]?.1:0;P.inv=r[15]?.2:0}
-  if(e.type==='xbow'){if(r.length>11){if(!e.laser)e.laser=mesh(unitBox,LASM,0,0,0,scene);const fy=e.g.rotation.y,sx=pos(e).x+Math.sin(fy)*.7,sz=pos(e).z+Math.cos(fy)*.7;v3.set(sx,1.35,sz);const tg=new THREE.Vector3(r[11],1.2,r[12]);e.laser.position.copy(v3).add(tg).multiplyScalar(.5);e.laser.lookAt(tg);e.laser.scale.set(.03+(1-r[13]/.85)*.03,.03,v3.distanceTo(tg))}else if(e.laser){scene.remove(e.laser);e.laser=null}}
+  if((f&8)&&!e.dead){e.dead=1;e.dt=r[9]/100}
+  if(e===P){if(r[11]>0&&(P.atk<=0||r[12]!==P.ci))P.atk=r[11]/1000;P.ci=r[12];P.spin=r[13]?.3:0;P.dash=r[14]?.1:0;P.inv=r[15]?.2:0}
+  if(e.type==='xbow'){if(r.length>11){if(!e.laser)e.laser=mesh(unitBox,LASM,0,0,0,scene);const fy=e.g.rotation.y,sx=pos(e).x+Math.sin(fy)*.7,sz=pos(e).z+Math.cos(fy)*.7;v3.set(sx,1.35,sz);const tg=new THREE.Vector3(r[11]/10,1.2,r[12]/10);e.laser.position.copy(v3).add(tg).multiplyScalar(.5);e.laser.lookAt(tg);e.laser.scale.set(.03+(1-r[13]/100/.85)*.03,.03,v3.distanceTo(tg))}else if(e.laser){scene.remove(e.laser);e.laser=null}}
   if(e.shield&&!e.bub){e.bub=mesh(sphG,bubM,0,1.05,0,e.g);e.bub.scale.setScalar(.95)}else if(!e.shield&&e.bub){e.g.remove(e.bub);e.bub=null}}
  for(const [id,e] of CE)if(!b.E.has(id)){disposeEnt(e);CE.delete(id);GONE.add(id);if(e===P)P=null}
  ents=[...CE.values()].filter(e=>!e.gone);
+ {const H0=myHero();if(H0&&state==='play'&&H0.st!=='leap')predict(H0,dt,SB[SB.length-1]);else NET.pr=null}
  for(const e of ents){if(e.dead){deadAnim(e,dt);continue}
   if(e===P){P.atk=Math.max(0,P.atk-dt);for(const u of UPS){lvA[u.id]=lvA[u.id]||0;while(lvA[u.id]<lv[u.id]){lvA[u.id]++;VIS[u.id](P.h,lvA[u.id]);setShadows(P)}}animKnight(dt,!!P._mv);continue}
   e.swing=Math.max(0,e.swing-dt);pose(e,!!e._mv,dt)}
@@ -1709,15 +1739,15 @@ function clientFrame(dt){
   if(q[0])setCirc(t,q[2],q[3],q[4],q[5]);else setLine(t,q[2],q[3],q[4],q[5],q[6],q[7])});
  while(cPools.t.length>S.tl.length)dropTele(cPools.t.pop());
  const pool=(arr,n,mk)=>{while(arr.length<n)arr.push(mk());while(arr.length>n)scene.remove(arr.pop())};
- pool(cPools.b,S.b.length,()=>mesh(bg(.06,.06,.8),BOLTM,0,0,0,scene));S.b.forEach((q,i)=>{const m=cPools.b[i];m.position.set(q[0],1.3,q[1]);m.rotation.y=q[2]});
- pool(cPools.r,S.r.length,()=>mesh(rockG,mat.stone2,0,0,0,scene));S.r.forEach((q,i)=>{const m=cPools.r[i];m.position.set(q[0],q[1],q[2]);m.rotation.x+=dt*5});
- pool(cPools.o,S.o.length,()=>{const m=mesh(orbG,B(0xff4a64),0,.6,0,scene);mesh(orbH,A(0xff2040,.3),0,0,0,m);return m});S.o.forEach((q,i)=>{const m=cPools.o[i];m.position.set(q[0],.6+Math.sin(VT*4+i)*.15,q[1])});
+ pool(cPools.b,S.b.length,()=>mesh(bg(.06,.06,.8),BOLTM,0,0,0,scene));S.b.forEach((q,i)=>{const m=cPools.b[i];m.position.set(q[0]/50,1.3,q[1]/50);m.rotation.y=q[2]/100});
+ pool(cPools.r,S.r.length,()=>mesh(rockG,mat.stone2,0,0,0,scene));S.r.forEach((q,i)=>{const m=cPools.r[i];m.position.set(q[0]/50,q[1]/50,q[2]/50);m.rotation.x+=dt*5});
+ pool(cPools.o,S.o.length,()=>{const m=mesh(orbG,B(0xff4a64),0,.6,0,scene);mesh(orbH,A(0xff2040,.3),0,0,0,m);return m});S.o.forEach((q,i)=>{const m=cPools.o[i];m.position.set(q[0]/50,.6+Math.sin(VT*4+i)*.15,q[1]/50)});
  // hero input
  const H=myHero();
- if(H&&state==='play'){cInpT-=dt;if(cInpT<=0){cInpT=NET.mq?.08:.045;
-  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.z;
-  let ang=H.g.rotation.y;if(useMouse){ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,aim))ang=Math.atan2(aim.x-pos(H).x,aim.z-pos(H).z)}else if(Math.hypot(mx,mz)>.15)ang=Math.atan2(mx,mz);
-  cSend({t:'i',mx:+mx.toFixed(2),mz:+mz.toFixed(2),ang:+ang.toFixed(3),atk:CI.atk||keys.Space?1:0,blk:CI.blk?1:0,dn:CI.dn,kn:CI.kn})}}
+ if(H&&state==='play'){cInpT-=dt;const [mx,mz]=heroAxes(),atk=CI.atk||keys.Space?1:0,blk=CI.blk?1:0;
+  const sig=`${mx.toFixed(1)}|${mz.toFixed(1)}|${atk}|${blk}|${CI.dn}|${CI.kn}`;
+  if(cInpT<=0||(sig!==NET.isig&&cInpT<(NET.mq?.06:.03))){cInpT=NET.mq?.08:.04;NET.isig=sig;NET.seq=(NET.seq||0)+1;
+   cSendFast({t:'i',q:NET.seq,mx:+mx.toFixed(2),mz:+mz.toFixed(2),ang:+(NET.ang??H.g.rotation.y).toFixed(3),atk,blk,dn:CI.dn,kn:CI.kn})}}
  $('touch').hidden=!(isTouch&&H&&state==='play');document.querySelector('.abil').style.display=H&&!isTouch?'':'none';
  cHudT-=dt;if(cHudT<=0){cHudT=.12;cHud()}
  if(LH)musI=LH.ch>=0?1:LH.wo?.65:.35;
@@ -1725,8 +1755,8 @@ function clientFrame(dt){
 function cKey(e,down){if(!down)return;
  if(e.code==='Escape'||e.code==='KeyP'){togglePause();return}
  if(e.code==='Space')e.preventDefault();
- if(e.code==='ShiftLeft'||e.code==='ShiftRight')CI.dn++;
- if(e.code==='KeyE'||e.code==='KeyQ')CI.kn++;
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight'){CI.dn++;cInpT=0}
+ if(e.code==='KeyE'||e.code==='KeyQ'){CI.kn++;cInpT=0}
  if(e.code==='KeyH')$('heroB').click();
  const n={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5}[e.code];if(n!==undefined&&!myHero())buy(n)}
 function buy(i){const it=SHOP[i];if(it)cSend({t:'buy',u:it[0],d:NET.door|0})}
@@ -1751,6 +1781,7 @@ function cHud(){if(!LH)return;const h=LH,me=h.cm.find(c=>c.s===NET.slot);if(!me)
  $('valf').style.width=me.v+'%';const can=me.v>=100&&!H&&h.st==='play';$('heroB').disabled=!can;$('heroB').classList.toggle('ready',can);$('heroB').textContent=H?'Герой в бою':'В бой героем (H)';
  $('rdyB').hidden=!plan;$('rdyB').textContent=me.r?'Готов ✓':'Готово';$('rdyB').className=me.r?'':'ghost';
  $('cmO').innerHTML='';for(const c of h.cm)if(c.s!==NET.slot){const d=document.createElement('div');d.style.color=SLOTCSS[c.s];d.textContent=`${c.n}: ${c.h?'в бою':'доблесть '+c.v+'%'}${plan&&c.r?' · готов':''}`;$('cmO').appendChild(d)}
+ {const via=NET.mq?'через сервер-посредник':NET.c&&NET.c.fast&&NET.c.fast.readyState==='open'?'напрямую':'напрямую (надёжный канал)';const ms=NET.rtt?Math.round(NET.rtt):0;$('png').innerHTML='';const b_=document.createElement('b');b_.textContent=ms?ms+' мс':'…';b_.style.color=ms<120?'#7fd36a':ms<220?'#ffd060':'#ff6a7a';$('png').append('Пинг: ',b_,' · '+via)}
  const K=P;if(K){$('hpf').style.width=Math.max(0,K.hp/K.max)*100+'%';setTxt('hpt',`${Math.ceil(Math.max(0,K.hp))} / ${K.max}`)}
  setTxt('wv',`Волна ${Math.max(1,h.w)}`);setTxt('tm',fmt(h.T));setTxt('kl',String(h.k));
  $('boss').hidden=h.ch<0;if(h.ch>=0)$('bossf').style.width=h.ch*100+'%';

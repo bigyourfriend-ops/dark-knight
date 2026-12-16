@@ -285,6 +285,7 @@ body.touch .abil{display:none}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -303,7 +304,7 @@ else{
 
 /* ================= renderer, quality, post ================= */
 const scene=new THREE.Scene();
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('best').textContent='Этот браузер или видеокарта не поддерживают 3D-графику (WebGL). Попробуй Chrome или Edge с включённым аппаратным ускорением.';throw e}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 $('stage').appendChild(renderer.domElement);
@@ -1377,13 +1378,22 @@ let NET=null,NMUTE=0,waveOn=false,orderQ=[],ordT=0,planT=0,planToastT=0,netT=0;
 const NE=[],CMD=new Map();
 const isHost=()=>!!NET&&NET.role==='host',isClient=()=>!!NET&&NET.role==='client';
 function nev(a){if(NET&&NET.role==='host'&&!NMUTE&&NET.conns.size)NE.push(a)}
-function netSend(m){if(!isHost())return;for(const c of NET.conns.values())if(c.open)try{c.send(m)}catch(e){}}
+function netSend(m,noRelay){if(!isHost())return;const brk=new Set();
+ for(const c of NET.conns.values()){if(c.mq){brk.add(c.mq);continue}if(c.open)try{c.send(m)}catch(e){}}
+ if(brk.size&&!noRelay){let mm=m;if(m.t==='s'){mm=Object.assign({},m,{ev:NET.mqEv.splice(0).concat(m.ev)})}const s=JSON.stringify({all:1,m:mm});for(const b of brk)try{b.publish(MT(NET.code)+'/d',s)}catch(e){}}
+ else if(brk.size&&m.t==='s')NET.mqEv.push(...m.ev)}
 const TI=Object.keys(TYPES),STL=['','wind','aim','charge','stun','slam','rec','cast','atk','dash'];
 const SLOTC=[0xd0a040,0x3a7bd5,0x2e9e5b,0xd5602a],SLOTCSS=['#d0a040','#5a9bf5','#4ece7b','#f5803a'];
 const SHOP=[['sword','Мечник',2],['lance','Копейщик',3],['xbow','Арбалетчик',3],['heavy','Тяжёлый',5],['priest','Жрец',5],['champ','Чемпион',16]];
 const DOORN=['Юг','Восток','Запад'];
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PID=c=>'dark-knight-game-'+c.toLowerCase();
+const MQB=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const MT=c=>'dark-knight-game/v2/'+c.toLowerCase();
+const ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:global.stun.twilio.com:3478'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+const RELAY_ONLY=/[?&]relay=1/.test(location.search);
+const rid=()=>Math.random().toString(36).slice(2,10);
 const clean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14);
 const myName=()=>clean($('nm').value)||'Безымянный';
 $('nm').value=sGet('dk-name','');$('nm').addEventListener('change',()=>sSet('dk-name',myName()));
@@ -1404,17 +1414,28 @@ function planWait(){return CMD.size>0&&planT>0&&![...CMD.values()].every(c=>c.rd
 
 /* ---- host ---- */
 function hostRoom(){
- if(!window.Peer){mpMsg('Сетевая библиотека не загрузилась. Открой '+SITE);return}
+ if(!window.Peer&&!window.mqtt){mpMsg('Сетевые библиотеки не загрузились. Открой '+SITE);return}
  mpMsg('Создаю комнату…');sSet('dk-name',myName());
  const code=Array.from({length:4},()=>ALPH[Math.random()*ALPH.length|0]).join('');
- let peer;try{peer=new Peer(PID(code),{debug:0})}catch(e){mpMsg(netErr(e));return}
- NET={role:'host',peer,code,conns:new Map()};
- peer.on('open',()=>{mpMsg('');showLobby()});
- peer.on('error',err=>{if(err.type==='unavailable-id'){peer.destroy();NET=null;hostRoom();return}if(!NET||NET.peer!==peer)return;if(state==='menu'&&$('lobby').hidden){mpMsg(netErr(err));peer.destroy();NET=null}else toast(netErr(err))});
- peer.on('connection',c=>{c.on('data',d=>hostMsg(c,d));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))});
+ NET={role:'host',peer:null,code,conns:new Map(),mqs:[],mqc:new Map(),mqEv:[],mqTick:0};
+ let shown=false;const ready=()=>{if(shown||!NET||NET.code!==code)return;shown=true;mpMsg('');showLobby()};
+ // relay brokers: work through any NAT
+ if(window.mqtt)for(const url of MQB){try{const cl=mqtt.connect(url,{clientId:'dkh_'+rid(),reconnectPeriod:4000,connectTimeout:9000,keepalive:30});NET.mqs.push(cl);
+  cl.on('connect',()=>{cl.subscribe(MT(code)+'/u');ready()});
+  cl.on('message',(t,buf)=>{if(!NET||NET.code!==code)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||typeof d.cid!=='string')return;
+   let c=NET.mqc.get(d.cid);if(c&&c.mq!==cl)return;if(!c){if(d.t!=='hello')return;c={mq:cl,cid:d.cid,open:true,last:0,send(m){if(this.open)cl.publish(MT(code)+'/d',JSON.stringify({to:this.cid,m}))},close(){this.open=false;dropConn(this)}};NET.mqc.set(d.cid,c)}
+   c.last=performance.now();if(d.t==='bye'){c.close();return}hostMsg(c,d)});
+  cl.on('error',()=>{})}catch(e){}}
+ // direct WebRTC: fastest when the networks allow it
+ if(window.Peer&&!RELAY_ONLY){let peer;try{peer=new Peer(PID(code),Object.assign({debug:0},ICE))}catch(e){peer=null}
+  if(peer){NET.peer=peer;
+   peer.on('open',ready);
+   peer.on('error',err=>{if(!NET||NET.peer!==peer)return;if(err.type==='unavailable-id'){for(const m of NET.mqs)m.end(true);peer.destroy();NET=null;hostRoom()}});
+   peer.on('connection',c=>{c.on('data',d=>hostMsg(c,d));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))})}}
+ setTimeout(()=>{if(!shown&&NET&&NET.code===code){mpMsg('Не удалось создать комнату: нет связи с сетевыми серверами. Проверь интернет.');leaveNet('Не удалось создать комнату: нет связи с сетевыми серверами. Проверь интернет.')}},12000);
 }
 function hostMsg(c,d){if(!d||typeof d!=='object')return;
- if(d.t==='hello'){
+ if(d.t==='hello'){if(c.slot){try{c.send({t:'w',s:c.slot,code:NET.code})}catch(e){}return}
   if(NET.conns.size>=3){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),400);return}
   let s=1;while(CMD.has(s))s++;c.slot=s;NET.conns.set(s,c);
   CMD.set(s,{s,name:clean(d.n)||'Командир '+s,pts:8,val:0,rdy:false,hero:null,door:0});
@@ -1430,7 +1451,7 @@ function hostMsg(c,d){if(!d||typeof d!=='object')return;
   const cp=e.g.getObjectByName('cape');if(cp)cp.material.color.setHex(SLOTC[s]);cm.hero=e;cm.val=0;banner(`Паладин ${cm.name} вступает в бой!`);sfx('wave')}}
  else if(d.t==='i'){if(cm.hero&&!cm.hero.dead){const I=cm.hero.inp;if(cm.hero.dn==null){cm.hero.dn=d.dn|0;cm.hero.kn=d.kn|0}I.mx=+d.mx||0;I.mz=+d.mz||0;I.ang=+d.ang||0;I.atk=!!d.atk;I.blk=!!d.blk;I.dn=d.dn|0;I.kn=d.kn|0}}
 }
-function dropConn(c){if(!NET||!c.slot||NET.conns.get(c.slot)!==c)return;NET.conns.delete(c.slot);const cm=CMD.get(c.slot);
+function dropConn(c){if(c&&c.cid&&NET&&NET.mqc)NET.mqc.delete(c.cid);if(!NET||!c.slot||NET.conns.get(c.slot)!==c)return;NET.conns.delete(c.slot);const cm=CMD.get(c.slot);
  if(cm){if(cm.hero&&!cm.hero.dead){disposeEnt(cm.hero);cm.hero.dead=1;cm.hero.gone=1}orderQ=orderQ.filter(o=>o.s!==c.slot);toast(`${cm.name} покинул орден`)}CMD.delete(c.slot);lobbyRender()}
 function hostNet(dt){
  if(CMD.size){planT=Math.max(0,planT-dt);
@@ -1452,7 +1473,8 @@ function hostNet(dt){
   cm:[...CMD.values()].map(c=>({s:c.s,n:c.name,p:Math.floor(c.pts),v:Math.floor(c.val),r:c.rdy?1:0,h:c.hero&&!c.hero.dead?c.hero.id:0,q:orderQ.filter(o=>o.s===c.s).map(o=>o.u)}))};
  const m={t:'s',h,E,tl:[...TELES].filter(t=>t.s).map(t=>t.s),b:bolts.map(b=>[+b.m.position.x.toFixed(2),+b.m.position.z.toFixed(2),+b.m.rotation.y.toFixed(2)]),
   r:rocks.filter(r=>r.m).map(r=>[+r.m.position.x.toFixed(2),+r.m.position.y.toFixed(2),+r.m.position.z.toFixed(2)]),o:orbs.map(o=>[+o.m.position.x.toFixed(2),+o.m.position.z.toFixed(2)]),ev:NE.splice(0)};
- netSend(m);
+ NET.mqTick^=1;netSend(m,!!NET.mqTick);
+ const now=performance.now();for(const c of NET.conns.values())if(c.mq&&c.last&&now-c.last>12000)c.close();
 }
 let ordRT=0;
 function ordRender(){if(!CMD.size){$('ord').innerHTML='';return}
@@ -1472,7 +1494,7 @@ $('lbStart').onclick=()=>{$('lobby').hidden=true;start()};
 $('lbLeave').onclick=()=>leaveNet('');
 $('lbCopy').onclick=()=>{const link=(location.protocol==='https:'&&!/claude/.test(location.hostname)?location.origin+location.pathname:SITE)+'?room='+NET.code;try{navigator.clipboard.writeText(link).then(()=>toast('Ссылка скопирована'),()=>{$('lbSub').textContent=link})}catch(e){$('lbSub').textContent=link}};
 $('toMenu').onclick=()=>leaveNet('');
-function leaveNet(msg){try{if(NET&&NET.peer)NET.peer.destroy()}catch(e){}NET=null;CMD.clear();orderQ=[];waveOn=false;
+function leaveNet(msg){if(NET){NET.leaving=1;try{if(isClient()&&NET.c&&NET.c.open&&NET.mq)NET.c.send({t:'bye'})}catch(e){}try{if(NET.peer)NET.peer.destroy()}catch(e){}for(const m of(NET.mqs||[]).concat(NET.mq?[NET.mq]:[]))try{m.end(true)}catch(e){}}NET=null;CMD.clear();orderQ=[];waveOn=false;
  for(const e of ents)disposeEnt(e);ents=[];CE.clear();GONE.clear();SB.length=0;LH=null;P=null;
  for(const k in cPools){for(const o of cPools[k])k==='t'?dropTele(o):scene.remove(o);cPools[k]=[]}
  for(const o of orbs)scene.remove(o.m);for(const b of bolts)scene.remove(b.m);for(const p of pillars)dropTele(p.te);for(const r of rocks){if(r.m)scene.remove(r.m);dropTele(r.te)}orbs=[];bolts=[];pillars=[];rocks=[];
@@ -1488,19 +1510,31 @@ function leaveNet(msg){try{if(NET&&NET.peer)NET.peer.destroy()}catch(e){}NET=nul
 const CE=new Map(),GONE=new Set(),SB=[];let LH=null,LS=null,lvA={},cHudT=0,cInpT=0;
 const CI={atk:0,blk:0,dn:0,kn:0};
 function joinRoom(code){
- if(!window.Peer){mpMsg('Сетевая библиотека не загрузилась. Открой '+SITE);return}
+ if(!window.Peer&&!window.mqtt){mpMsg('Сетевые библиотеки не загрузились. Открой '+SITE);return}
  mpMsg('Подключаюсь…');sSet('dk-name',myName());
- let peer;try{peer=new Peer({debug:0})}catch(e){mpMsg(netErr(e));return}
- NET={role:'client',peer,code,slot:0,heroId:0};
- const to=setTimeout(()=>{if(NET&&NET.peer===peer&&!NET.slot){mpMsg('Не удалось подключиться. Проверь код или попробуй другую сеть.');try{peer.destroy()}catch(e){}NET=null}},15000);
- peer.on('open',()=>{const c=peer.connect(PID(code),{serialization:'json',reliable:true});NET.c=c;
+ NET={role:'client',peer:null,code,slot:0,heroId:0,c:null,lastMsg:performance.now()};const my=NET;
+ const fallback=()=>{if(NET!==my||my.slot||my.relay)return;my.relay=1;if(my.peer)try{my.peer.destroy()}catch(e){}my.peer=null;joinRelay(code,0)};
+ if(!window.Peer||RELAY_ONLY){fallback();return}
+ let peer;try{peer=new Peer(Object.assign({debug:0},ICE))}catch(e){fallback();return}
+ my.peer=peer;setTimeout(fallback,7000);
+ peer.on('open',()=>{if(NET!==my||my.relay)return;const c=peer.connect(PID(code),{serialization:'json',reliable:true});my.c=c;
   c.on('open',()=>c.send({t:'hello',n:myName()}));c.on('data',clientMsg);
-  c.on('close',()=>{if(NET&&NET.c===c)leaveNet('Связь с рыцарем потеряна.')})});
- peer.on('error',err=>{clearTimeout(to);if(!NET||NET.peer!==peer)return;if(!NET.slot){mpMsg(netErr(err));try{peer.destroy()}catch(e){}NET=null}else leaveNet(netErr(err))});
+  c.on('close',()=>{if(NET===my&&my.c===c&&my.slot)leaveNet('Связь с рыцарем потеряна.')})});
+ peer.on('error',()=>fallback());
 }
+function joinRelay(code,i){const my=NET;if(!my)return;
+ if(!window.mqtt||i>=MQB.length){mpMsg('');leaveNet('Не удалось войти: комната с кодом '+code+' не найдена, или сеть блокирует подключение. Проверь код у рыцаря — он должен быть на экране комнаты.');return}
+ mpMsg('Прямое соединение не прошло — подключаюсь через сервер-посредник…');
+ const cid=rid();let cl;try{cl=mqtt.connect(MQB[i],{clientId:'dkc_'+cid,reconnectPeriod:0,connectTimeout:8000,keepalive:30})}catch(e){joinRelay(code,i+1);return}
+ my.mq=cl;my.cid=cid;my.c={open:false,send(m){m.cid=cid;cl.publish(MT(code)+'/u',JSON.stringify(m))}};
+ let moved=false;const next=()=>{if(moved||NET!==my||my.slot)return;moved=true;try{cl.end(true)}catch(e){}joinRelay(code,i+1)};
+ cl.on('connect',()=>cl.subscribe(MT(code)+'/d',()=>{my.c.open=true;my.c.send({t:'hello',n:myName()})}));
+ cl.on('message',(t,buf)=>{if(NET!==my)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||d.to&&d.to!==cid)return;if(d.to||d.all)clientMsg(d.m)});
+ cl.on('error',next);cl.on('close',()=>{if(NET===my&&my.slot&&my.mq===cl&&!my.leaving)leaveNet('Связь с сервером-посредником потеряна.')});
+ setTimeout(next,9000)}
 function cSend(m){if(isClient()&&NET.c&&NET.c.open)try{NET.c.send(m)}catch(e){}}
-function clientMsg(d){if(!d||typeof d!=='object')return;
- if(d.t==='w'){NET.slot=d.s;mpMsg('');document.body.classList.add('client','net');$('menu').hidden=true;$('lobby').hidden=false;lobbyRender()}
+function clientMsg(d){if(!d||typeof d!=='object'||!NET)return;NET.lastMsg=performance.now();
+ if(d.t==='w'){if(NET.slot)return;NET.slot=d.s;mpMsg('');document.body.classList.add('client','net');$('menu').hidden=true;$('lobby').hidden=false;lobbyRender()}
  else if(d.t==='full'){mpMsg('Комната заполнена: в ордене уже трое.');leaveNet('Комната заполнена: в ордене уже трое.')}
  else if(d.t==='start')cBegin(d.it);
  else if(d.t==='s')onSnap(d);
@@ -1534,11 +1568,12 @@ function playEv(v){switch(v[0]){
  case'c':column(v[1],v[2]);break;case'x':explodeFx(v[1]);break;case'L':flashT=.5;sfx('thunder',null,.9);break}}
 const cPools={t:[],b:[],r:[],o:[]};
 function clientFrame(dt){
+ if(NET.slot){NET.hb=(NET.hb||0)-dt;if(NET.hb<=0){NET.hb=2;cSend({t:'hb'})}if(performance.now()-NET.lastMsg>12000){leaveNet('Связь с рыцарем потеряна.');return}}
  if(state==='intro'){const prev=IT;IT+=dt*(introSlow>0?.3:1);if(introSlow>0)introSlow-=dt;introEvents(prev);if(!burstDone&&IT>=6)doBurstFx();
   setSub(IT>.3&&IT<2.4?'Полночь. Святой орден пришёл за твоим троном.':IT>2.9&&IT<5.9?'Таран бьёт в ворота…':'');if(IT>=8.8)cEndIntro()}
  if(state==='menu'){for(const e of ents){e.arm=null;if(e!==P)pose(e,false,dt)}return}
  if(!SB.length)return;
- const now=performance.now(),rt=now-110;let a=SB[SB.length-1],b=a,k=1;
+ const now=performance.now(),rt=now-(NET.mq?230:110);let a=SB[SB.length-1],b=a,k=1;
  for(let i=SB.length-1;i>0;i--){if(SB[i-1].t<=rt){a=SB[i-1];b=SB[i];k=Math.min(1,Math.max(0,(rt-a.t)/Math.max(1,b.t-a.t)));break}}
  for(const [id,r] of b.E){let e=CE.get(id);
   if(!e){if(GONE.has(id))continue;e=spawn(TI[r[1]],r[2],r[3]);e.id=id;CE.set(id,e);
@@ -1569,7 +1604,7 @@ function clientFrame(dt){
  pool(cPools.o,S.o.length,()=>{const m=mesh(orbG,B(0xff4a64),0,.6,0,scene);mesh(orbH,A(0xff2040,.3),0,0,0,m);return m});S.o.forEach((q,i)=>{const m=cPools.o[i];m.position.set(q[0],.6+Math.sin(VT*4+i)*.15,q[1])});
  // hero input
  const H=myHero();
- if(H&&state==='play'){cInpT-=dt;if(cInpT<=0){cInpT=.045;
+ if(H&&state==='play'){cInpT-=dt;if(cInpT<=0){cInpT=NET.mq?.08:.045;
   let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.z;
   let ang=H.g.rotation.y;if(useMouse){ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,aim))ang=Math.atan2(aim.x-pos(H).x,aim.z-pos(H).z)}else if(Math.hypot(mx,mz)>.15)ang=Math.atan2(mx,mz);
   cSend({t:'i',mx:+mx.toFixed(2),mz:+mz.toFixed(2),ang:+ang.toFixed(3),atk:CI.atk||keys.Space?1:0,blk:CI.blk?1:0,dn:CI.dn,kn:CI.kn})}}

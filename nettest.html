@@ -1,8 +1,11 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>nettest</title><script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script></head><body><pre id="o">testing…</pre><script>
 const o=document.getElementById('o'),L=[];const log=t=>{L.push(Math.round(performance.now())+' '+t);o.textContent=L.join('\n')};
-const B=[['wss://mqtt.eclipseprojects.io:443/mqtt',{}],['wss://public.cloud.shiftr.io:443',{username:'public',password:'public'}],['wss://broker.emqx.io:8084/mqtt',{}]];
-for(const [u,ex] of B){try{const tp='dark-knight-game/v2/t'+Math.random().toString(36).slice(2,6);const c=mqtt.connect(u,Object.assign({reconnectPeriod:0,connectTimeout:9000,clientId:'dkt_'+Math.random().toString(36).slice(2,8)},ex));let t1;
- c.on('connect',()=>{log(u+' CONNECTED');c.subscribe(tp,()=>{t1=performance.now();c.publish(tp,JSON.stringify({x:'y'.repeat(6000)}))})});
- c.on('message',(t,b)=>{log(u+' MESSAGE OK '+b.length+'B rt '+Math.round(performance.now()-t1)+'ms');c.end(true)});c.on('error',e=>log(u+' error '+e.message));c.on('close',()=>log(u+' close'))}catch(e){log(u+' throw '+e.message)}}
-setTimeout(()=>log('done'),14000);
+const u='wss://public.cloud.shiftr.io:443',ex={username:'public',password:'public',reconnectPeriod:0,connectTimeout:9000};
+const tp='dark-knight-game/v2/load'+Math.random().toString(36).slice(2,6);
+const A=mqtt.connect(u,Object.assign({clientId:'dka_'+Date.now()},ex)),Bc=mqtt.connect(u,Object.assign({clientId:'dkb_'+Date.now()},ex));
+let got=0,sent=0,lat=0;
+Bc.on('connect',()=>Bc.subscribe(tp,()=>{log('sub ok');const go=()=>{const iv=setInterval(()=>{if(sent>=120){clearInterval(iv);setTimeout(()=>log(`sent ${sent} got ${got} avg latency ${Math.round(lat/Math.max(1,got))}ms`),3000);return}sent++;A.publish(tp,JSON.stringify({t:performance.now(),p:'x'.repeat(4000)}))},83)};A.connected?go():A.on('connect',go)}));
+Bc.on('message',(t,b)=>{got++;lat+=performance.now()-JSON.parse(b.toString()).t});
+A.on('error',e=>log('A err '+e.message));Bc.on('error',e=>log('B err '+e.message));A.on('close',()=>log('A close'));Bc.on('close',()=>log('B close'));
+setTimeout(()=>log('done'),18000);
 </script></body></html>

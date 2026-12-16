@@ -1388,7 +1388,7 @@ const SHOP=[['sword','Мечник',2],['lance','Копейщик',3],['xbow','�
 const DOORN=['Юг','Восток','Запад'];
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PID=c=>'dark-knight-game-'+c.toLowerCase();
-const MQB=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const MQB=[['wss://public.cloud.shiftr.io:443',{username:'public',password:'public'}],['wss://broker.emqx.io:8084/mqtt',{}],['wss://broker.hivemq.com:8884/mqtt',{}]];
 const MT=c=>'dark-knight-game/v2/'+c.toLowerCase();
 const ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:global.stun.twilio.com:3478'},
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
@@ -1420,7 +1420,7 @@ function hostRoom(){
  NET={role:'host',peer:null,code,conns:new Map(),mqs:[],mqc:new Map(),mqEv:[],mqTick:0};
  let shown=false;const ready=()=>{if(shown||!NET||NET.code!==code)return;shown=true;mpMsg('');showLobby()};
  // relay brokers: work through any NAT
- if(window.mqtt)for(const url of MQB){try{const cl=mqtt.connect(url,{clientId:'dkh_'+rid(),reconnectPeriod:4000,connectTimeout:9000,keepalive:30});NET.mqs.push(cl);
+ if(window.mqtt)for(const [url,ex] of MQB){try{const cl=mqtt.connect(url,Object.assign({clientId:'dkh_'+rid(),reconnectPeriod:4000,connectTimeout:9000,keepalive:30},ex));NET.mqs.push(cl);
   cl.on('connect',()=>{cl.subscribe(MT(code)+'/u');ready()});
   cl.on('message',(t,buf)=>{if(!NET||NET.code!==code)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||typeof d.cid!=='string')return;
    let c=NET.mqc.get(d.cid);if(c&&c.mq!==cl)return;if(!c){if(d.t!=='hello')return;c={mq:cl,cid:d.cid,open:true,last:0,send(m){if(this.open)cl.publish(MT(code)+'/d',JSON.stringify({to:this.cid,m}))},close(){this.open=false;dropConn(this)}};NET.mqc.set(d.cid,c)}
@@ -1516,7 +1516,7 @@ function joinRoom(code){
  const fallback=()=>{if(NET!==my||my.slot||my.relay)return;my.relay=1;if(my.peer)try{my.peer.destroy()}catch(e){}my.peer=null;joinRelay(code,0)};
  if(!window.Peer||RELAY_ONLY){fallback();return}
  let peer;try{peer=new Peer(Object.assign({debug:0},ICE))}catch(e){fallback();return}
- my.peer=peer;setTimeout(fallback,7000);
+ my.peer=peer;setTimeout(fallback,5000);
  peer.on('open',()=>{if(NET!==my||my.relay)return;const c=peer.connect(PID(code),{serialization:'json',reliable:true});my.c=c;
   c.on('open',()=>c.send({t:'hello',n:myName()}));c.on('data',clientMsg);
   c.on('close',()=>{if(NET===my&&my.c===c&&my.slot)leaveNet('Связь с рыцарем потеряна.')})});
@@ -1525,7 +1525,7 @@ function joinRoom(code){
 function joinRelay(code,i){const my=NET;if(!my)return;
  if(!window.mqtt||i>=MQB.length){mpMsg('');leaveNet('Не удалось войти: комната с кодом '+code+' не найдена, или сеть блокирует подключение. Проверь код у рыцаря — он должен быть на экране комнаты.');return}
  mpMsg('Прямое соединение не прошло — подключаюсь через сервер-посредник…');
- const cid=rid();let cl;try{cl=mqtt.connect(MQB[i],{clientId:'dkc_'+cid,reconnectPeriod:0,connectTimeout:8000,keepalive:30})}catch(e){joinRelay(code,i+1);return}
+ const cid=rid();let cl;try{cl=mqtt.connect(MQB[i][0],Object.assign({clientId:'dkc_'+cid,reconnectPeriod:0,connectTimeout:8000,keepalive:30},MQB[i][1]))}catch(e){joinRelay(code,i+1);return}
  my.mq=cl;my.cid=cid;my.c={open:false,send(m){m.cid=cid;cl.publish(MT(code)+'/u',JSON.stringify(m))}};
  let moved=false;const next=()=>{if(moved||NET!==my||my.slot)return;moved=true;try{cl.end(true)}catch(e){}joinRelay(code,i+1)};
  cl.on('connect',()=>cl.subscribe(MT(code)+'/d',()=>{my.c.open=true;my.c.send({t:'hello',n:myName()})}));

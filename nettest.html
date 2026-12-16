@@ -1,10 +1,8 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>nettest</title><script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script></head><body><pre id="o">testing…</pre><script>
 const o=document.getElementById('o'),L=[];const log=t=>{L.push(Math.round(performance.now())+' '+t);o.textContent=L.join('\n')};
-log('mqtt lib: '+typeof mqtt);
-for(const u of['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081']){
- try{const c=mqtt.connect(u,{reconnectPeriod:0,connectTimeout:9000});
- c.on('connect',()=>{log(u+' CONNECTED');c.subscribe('dktest/z',()=>{c.publish('dktest/z','ping')})});
- c.on('message',()=>{log(u+' MESSAGE OK');c.end(true)});c.on('error',e=>log(u+' error '+e.message));c.on('close',()=>log(u+' close'));c.on('offline',()=>log(u+' offline'))}catch(e){log(u+' throw '+e.message)}}
-for(const u of['wss://0.peerjs.com/peerjs?key=peerjs&id=nettest'+Date.now()+'&token=x','wss://echo.websocket.org']){try{const w=new WebSocket(u);w.onopen=()=>log('WS open '+u.slice(0,40));w.onerror=()=>log('WS error '+u.slice(0,40));w.onclose=e=>log('WS close '+e.code+' '+u.slice(0,40))}catch(e){log('WS throw '+e.message)}}
+const B=[['wss://mqtt.eclipseprojects.io:443/mqtt',{}],['wss://public.cloud.shiftr.io:443',{username:'public',password:'public'}],['wss://broker.emqx.io:8084/mqtt',{}]];
+for(const [u,ex] of B){try{const tp='dark-knight-game/v2/t'+Math.random().toString(36).slice(2,6);const c=mqtt.connect(u,Object.assign({reconnectPeriod:0,connectTimeout:9000,clientId:'dkt_'+Math.random().toString(36).slice(2,8)},ex));let t1;
+ c.on('connect',()=>{log(u+' CONNECTED');c.subscribe(tp,()=>{t1=performance.now();c.publish(tp,JSON.stringify({x:'y'.repeat(6000)}))})});
+ c.on('message',(t,b)=>{log(u+' MESSAGE OK '+b.length+'B rt '+Math.round(performance.now()-t1)+'ms');c.end(true)});c.on('error',e=>log(u+' error '+e.message));c.on('close',()=>log(u+' close'))}catch(e){log(u+' throw '+e.message)}}
 setTimeout(()=>log('done'),14000);
 </script></body></html>

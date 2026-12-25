@@ -258,12 +258,12 @@ body.cine #lbT,body.cine #lbB{transform:none}
 #tF{right:200px;bottom:150px;background:linear-gradient(#a8401a,#3a1208);border-color:#ff8a40}#tR{right:206px;bottom:236px;background:linear-gradient(#3a2a5a,#140a24);border-color:#9a7aff}
 .bar.mana{height:9px;margin-top:4px}.bar.mana i{background:linear-gradient(#8a6aff,#3a1a9a)}
 .slot.m i{background:#000b}.slot.far{opacity:.55}
-body.client #intro{right:auto;left:16px;top:150px}
+body.client #intro{right:auto;left:16px;top:150px}body.client #intro:not(.show){transform:translateX(-120%)}
 body.client #sF,body.client #sR,body.client #sB,body.client #sG,body.client #tG,body.client #tF,body.client #tR,body.client #tB,body.client #mpb{display:none}
 #tT{left:40px;bottom:270px;background:linear-gradient(#4a0a18,#14020a);border-color:#e0b060}
 #thrH{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);font:700 20px "Cormorant SC",serif;color:var(--gold);text-shadow:0 0 10px #000;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5}#thrH.on{opacity:1}body.client #thrH{display:none}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7;transition:opacity .45s}
-#vasT{position:absolute;left:16px;top:118px;max-width:min(320px,60vw);font:600 15px "Cormorant Garamond",serif;color:#c8a8ff;text-shadow:0 1px 3px #000}body.net #vasT{display:none}
+#vasT{position:absolute;left:16px;top:118px;max-width:min(320px,60vw);font:600 15px "Cormorant Garamond",serif;color:#c8a8ff;text-shadow:0 1px 3px #000}
 #tG{right:30px;bottom:300px;background:linear-gradient(#5a1020,#1a0408);border-color:#ff6a7a}
 #knb{display:none;margin-top:6px}#knb b{font:700 17px "Cormorant SC",serif;color:#ff8a9a}#knb .bar i{background:linear-gradient(#c01030,#4a0010)}
 .bar em{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#ffd08a;box-shadow:0 0 6px #ff9a40}
@@ -906,17 +906,17 @@ function addPlayerMesh(h,g,m,x,y,z,p,trackG=false,trackM=false){
 }
 function makeSummoner(){
  const h={g:new THREE.Group(),fx:[],orbit:null,ownGeo:[],ownMat:[]};
- const robe=playerTrackMat(h,M(0x2b1644,{roughness:.9,metalness:.05}));
- const cream=playerTrackMat(h,M(0xd8ccb0,{roughness:.75,metalness:.15}));
- const crimson=playerTrackMat(h,M(0x8c1422,{roughness:.8,metalness:.1}));
- const goldTrim=playerTrackMat(h,M(0xd4a038,{roughness:.35,metalness:.85}));
- const silver=playerTrackMat(h,M(0xc8ced8,{roughness:.25,metalness:.9}));
+ const robe=playerTrackMat(h,M(0x180a2a,{roughness:.9,metalness:.05}));
+ const cream=playerTrackMat(h,M(0x857a5c,{roughness:.75,metalness:.15}));
+ const crimson=playerTrackMat(h,M(0x5a0a14,{roughness:.8,metalness:.1}));
+ const goldTrim=playerTrackMat(h,M(0x966a18,{roughness:.35,metalness:.85}));
+ const silver=playerTrackMat(h,M(0x7d838d,{roughness:.25,metalness:.9}));
  const hoodShadow=playerTrackMat(h,B(0x050408));
  const eyeBlue=playerTrackMat(h,B(0x9ceeff));
  const crystal=playerTrackMat(h,M(0x6cc8f5,{roughness:.2,metalness:.35,emissive:0x1e5c88,emissiveIntensity:.85}));
  const gemMat=playerTrackMat(h,M(0x74d4ff,{roughness:.15,metalness:.3,emissive:0x2b90e0,emissiveIntensity:.95}));
- const bookRed=playerTrackMat(h,M(0x9e141c,{roughness:.55,metalness:.25}));
- const pageMat=playerTrackMat(h,M(0xe8d6a8,{roughness:.9,metalness:0}));
+ const bookRed=playerTrackMat(h,M(0x5e0a10,{roughness:.55,metalness:.25}));
+ const pageMat=playerTrackMat(h,M(0x94865e,{roughness:.9,metalness:0}));
 
  const body=pivot(h.g,0,0,0,'body');
  const legL=pivot(body,-.16,.85,0,'legL'),legR=pivot(body,.16,.85,0,'legR');
@@ -1018,14 +1018,14 @@ function makeSummoner(){
 }
 function makeHeavyKnight(){
  const h={g:new THREE.Group(),fx:[],orbit:null,ownGeo:[],ownMat:[]};
- const armorG=playerTrackMat(h,M(0x787b85,{metalness:.7,roughness:.45}));
- const armorDark=playerTrackMat(h,M(0x525660,{metalness:.75,roughness:.42}));
- const tunicBr=playerTrackMat(h,M(0x4a2a24,{metalness:0,roughness:.92}));
- const kiltBr=playerTrackMat(h,M(0x4b3328,{metalness:0,roughness:.96,side:THREE.DoubleSide}));
- const beltBr=playerTrackMat(h,M(0x5a3b2e,{metalness:0,roughness:.85}));
- const hornMat=playerTrackMat(h,M(0x646872,{metalness:.5,roughness:.55}));
+ const armorG=playerTrackMat(h,M(0x34363d,{metalness:.7,roughness:.45}));
+ const armorDark=playerTrackMat(h,M(0x1f2127,{metalness:.75,roughness:.42}));
+ const tunicBr=playerTrackMat(h,M(0x24120f,{metalness:0,roughness:.92}));
+ const kiltBr=playerTrackMat(h,M(0x261811,{metalness:0,roughness:.96,side:THREE.DoubleSide}));
+ const beltBr=playerTrackMat(h,M(0x2e1c14,{metalness:0,roughness:.85}));
+ const hornMat=playerTrackMat(h,M(0x3a3d45,{metalness:.5,roughness:.55}));
  const runeIce=playerTrackMat(h,B(0x9ee8ff));
- const bladeMat=playerTrackMat(h,M(0x888d98,{metalness:.88,roughness:.25,emissive:0x320808,emissiveIntensity:.35}));
+ const bladeMat=playerTrackMat(h,M(0x50545d,{metalness:.88,roughness:.25,emissive:0x320808,emissiveIntensity:.35}));
  h.weaponMat=bladeMat;
 
  const body=pivot(h.g,0,0,0,'body');
@@ -1154,8 +1154,8 @@ function makeHeavyKnight(){
 function makeLightKnight(){
  const h={g:new THREE.Group(),fx:[],orbit:null,ownGeo:[],ownMat:[]};
  const blk=playerTrackMat(h,M(0x15151b,{metalness:.85,roughness:.25}));
- const slv=playerTrackMat(h,M(0xc2c8d2,{metalness:.9,roughness:.2}));
- const burg=playerTrackMat(h,M(0x661220,{metalness:.1,roughness:.8}));
+ const slv=playerTrackMat(h,M(0x7d838d,{metalness:.9,roughness:.2}));
+ const burg=playerTrackMat(h,M(0x40080f,{metalness:.1,roughness:.8}));
 
  const body=pivot(h.g,0,0,0,'body');
  const legL=pivot(body,-.16,.85,0,'legL'),legR=pivot(body,.16,.85,0,'legR');
@@ -1327,10 +1327,11 @@ function zonesTick(dt){for(const z of zones){z.t+=dt;
    for(const o of ents){if(o.dead||o.team!=='dark'||o.wp||o.downT>0)continue;if(Math.hypot(pos(o).x-z.x,pos(o).z-z.z)<z.R+o.r*.5){if(o.type==='skel'){kill(o)}else hurt(o,z.dmg,PSRC(z.x,z.z),1)}}}
   if(z.t>=z.T){dropTele(z.te);z.done=1}}
  zones=zones.filter(z=>!z.done)}
+function flameFx(e){const p=pos(e),f=e.g.rotation.y;NMUTE++;for(let i=0;i<3;i++){const r=1+Math.random()*4.2,a=f+(Math.random()-.5)*.9;burst(p.x+Math.sin(a)*r,1+Math.random()*.4,p.z+Math.cos(a)*r,'ember',1,1.5,-3,1.6,.6)}NMUTE--}
 function aiTorch(e,dt){const [t,d]=nearestC(e,'dark'),p=pos(e);
  if(e.st==='ign'){e.arm='raise';e.stT-=dt;const f=e.g.rotation.y;setLine(e.tele,p.x,p.z,f,5,3.2,1-e.stT/.5);if(e.stT<=0){dropTele(e.tele);e.tele=null;e.st='flame';e.stT=1.6;e.tk=0;sfx('flame',p.x)}return 0}
  if(e.st==='flame'){e.arm='raise';e.stT-=dt;const tt=e.tgt;if(living(tt))face(e,pos(tt).x,pos(tt).z,dt*1.6);const f=e.g.rotation.y,fx_=Math.sin(f),fz=Math.cos(f);
-  for(let i=0;i<3;i++){const r=1+Math.random()*4.2,a=f+(Math.random()-.5)*.9;burst(p.x+Math.sin(a)*r,1+Math.random()*.4,p.z+Math.cos(a)*r,'ember',1,1.5,-3,1.6,.6)}
+  flameFx(e);
   e.tk-=dt;if(e.tk<=0){e.tk=.15;for(const o of ents){if(o.dead||o.team!=='dark'||o.wp||o.downT>0)continue;const dx=pos(o).x-p.x,dz=pos(o).z-p.z,dd=Math.hypot(dx,dz)||.01;if(dd<4.8+o.r&&(dx*fx_+dz*fz)/dd>.5)hurt(o,e.dmg,e,1)}}
   if(e.stT<=0){e.st='';e.cd=2.8+Math.random()}return 0}
  if(!t)return 0;face(e,pos(t).x,pos(t).z,dt*6);
@@ -1560,7 +1561,7 @@ function fxUpdate(dt){
  for(let i=0;i<DN;i++){const d=DD[i];if(d.t<=0)continue;d.t-=dt;const s=d.s*Math.min(1,d.t/3,(14-d.t)*8+.2);s3.set(s,s,s);v3.set(d.x,d.y,d.z);m4.compose(v3,flatQ,s3);decIM.setMatrixAt(i,d.t<=0?ZERO:m4)}
  decIM.instanceMatrix.needsUpdate=true;
  let bi=0,hi=0;const right=v3.set(1,0,0).applyQuaternion(camera.quaternion).clone();
- for(const e of ents){if(e.dead&&e.dt>.6)continue;const p=pos(e);
+ for(const e of ents){if(e.dead&&e.dt>.6||e.hid||e===P&&state==='cut')continue;const p=pos(e);
   if(bi<120){s3.set(e.r*1.5,e.r*1.5,1);v3.set(p.x,.03,p.z);m4.compose(v3,flatQ,s3);blobIM.setMatrixAt(bi++,m4)}
   if((e.team==='light'||e.ally)&&!e.dead&&!e.wp&&(e.hp<e.max||e.shield>0||e.ally)&&hi<80){
    const w=e.type==='champ'?2:.9*e.d.s,y=2.35*e.d.s,f=Math.max(0,e.hp/e.max);
@@ -2104,7 +2105,7 @@ function aiGob(e,dt){
 /* ================= waves ================= */
 let DOORS=[{x:0,z:26,wx:0,wz:16.5,j:'x'},{x:23,z:2,wx:14.5,wz:2,j:'z'},{x:-23,z:2,wx:-14.5,wz:2,j:'z'}].map(D=>({...D,x:D.x*MS,z:D.z*MS,wx:D.wx*MS,wz:D.wz*MS}));
 function aliveOf(t){let n=0;for(const e of ents)if(e.type===t&&!e.dead)n++;return n}
-const CAP={champ:1,heavy:4,priest:3,xbow:6,lance:8,banner:2,bomb:4,net:3},OWNCAP=12;let champWave=-1;
+const CAP={champ:1,heavy:4,priest:3,xbow:6,lance:8,banner:2,bomb:4,net:3,ballista:2,rxbow:5,exorc:3,torch:4,duel:4,hound:8},OWNCAP=12;let champWave=-1;
 function countType(t){let n=0;for(const e of ents)if(e.type===t&&!e.dead)n++;for(const o of orderQ)if(o.u===t)n++;return n}
 function buyBlock(t,s){if(t==='champ'){if(wave<3)return 'Чемпиона можно отправить с 4-й волны';if(champWave===wave)return 'Чемпион уже был в этой волне';}
  if(CAP[t]&&countType(t)>=CAP[t])return `${TYPES[t].name}: на арене уже максимум (${CAP[t]})`;
@@ -2152,7 +2153,7 @@ const VAS=[
   sub:['Лунная галерея. Клинок Сумрака окружён.','Дуэлянты ордена и святые гончие загоняют его. Вмешайся!'],
   oath:'Клинок Сумрака клянётся тебе в верности!'}
 ];
-const RES={idx:0,nextT:300,stage:'',cur:-1,q:[],gap:0,hallT:0,vas:null,allies:[]};
+const VWAVE=[3,6,9],RES={idx:0,stage:'',cur:-1,q:[],gap:0,hallT:0,tail:0,mask:0,vas:null,allies:[]};
 function hallTex(a,b,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),s=256/n;
  for(let r=0;r<n;r++)for(let k=0;k<n;k++){x.fillStyle=(r+k)%2?a:b;x.fillRect(k*s,r*s,s,s)}
  x.strokeStyle=line;x.lineWidth=3;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*s,0);x.lineTo(i*s,256);x.stroke();x.beginPath();x.moveTo(0,i*s);x.lineTo(256,i*s);x.stroke()}return c}
@@ -2191,7 +2192,7 @@ function buildHall(vi){
  return H}
 for(let i=0;i<3;i++)HALLS.push(buildHall(i));
 
-const portals=[];
+const portals=[];let camCut=0;
 function makePortal(x,z,ry,lvl,col,to,vi){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
  for(const s of[-1,1])box(.5,4.2,.6,mat.stone2,s*1.5,2.1,0,g);box(3.6,.5,.7,mat.stone2,0,4.3,0,g);
  const pm=A(col,.55),pl=mesh(new THREE.PlaneGeometry(2.5,3.9),pm,0,1.98,0,g);
@@ -2204,7 +2205,7 @@ const HPORT=VAS.map((v,i)=>makePortal(0,12.6,Math.PI,i+1,0x9a50ff,'back',i));
 function setLevel(i){
  if(i===LVI)return;
  if(LVI===0){for(const o of THRONE){o.userData.pv=o.visible;o.visible=false}}else HALLS[LVI].g.visible=false;
- LVI=i;
+ LVI=i;camCut=1;
  if(i===0){for(const o of THRONE)o.visible=o.userData.pv!==false;HX=THR_B.hx;ZN=THR_B.zn;ZS=THR_B.zs;DOORS=THR_DOORS;OBS=[];scene.fog.color.setHex(0x0b070d)}
  else{const H=HALLS[i];H.g.visible=true;HX=H.hx;ZN=H.zn;ZS=H.zs;DOORS=H.doors;OBS=H.obs;scene.fog.color.setHex(H.fog)}
  for(const p of portals)p.g.visible=p.on&&p.lvl===i;
@@ -2217,17 +2218,17 @@ function trTick(dt){TR.t+=dt;if(!TR.m&&TR.t>=.5){TR.m=1;TR.fn();fadeTo(0)}if(TR&
 function clearTransient(){
  for(const b of bolts)scene.remove(b.m);bolts=[];for(const p of pillars){dropTele(p.te);if(p.m)scene.remove(p.m)}pillars=[];
  for(const r of rocks){if(r.m)scene.remove(r.m);dropTele(r.te)}rocks=[];quakes=[];for(const z of zones)dropTele(z.te);zones=[];for(const o of orbs)scene.remove(o.m);orbs=[];
- for(const e of ents){if(e===P||e.ally&&!e.dead)continue;if(e.team==='light'||e.dead||e.team==='dark'){disposeEnt(e);e.gone=1}}
+ for(const e of ents){if(e===P||(e.ally||e.d.hh)&&!e.dead)continue;if(e.team==='light'||e.dead||e.team==='dark'){disposeEnt(e);e.gone=1}}
  ents=ents.filter(e=>!e.gone);for(const d of DD)d.t=0;if(P&&P.grab)P.grab=null}
 function spawnAtLv(type,x,z){const e=spawn(type,x,z);e.m=1+.12*(Math.max(1,wave)-1);e.hp=e.max=e.hp*e.m;e.dmg*=1+.05*(Math.max(1,wave)-1);return e}
 function spawnVassal(vi,x,z){const e=spawn(VAS[vi].type,x,z);e.ally=1;e.rescue=1;e.vi=vi;e.acd=2;return e}
 function placeAllies(){let k=0;for(const a of RES.allies){if(a.dead)continue;k++;const p=pos(a);p.set(pos(P).x+(k%2?1.6:-1.6),0,pos(P).z+1.2*k);clampHall(p);a.kx=a.kz=0;a.vdash=0;a.st=''}}
 function allyDown(t){t.hp=0;t.downT=14;interrupt(t);t.vdash=0;num(t,'повержен','grey');burst(pos(t).x,1,pos(t).z,'dark',14,3)}
 function rescueCheck(){
- if(NET||LVI||RES.stage||RES.idx>=3||state!=='play'||TR||T<RES.nextT||wave<1||toSpawn>0||upDelay>0||offered<wave)return;
- for(const e of ents)if(e.team==='light'&&!e.dead)return;
+ if(LVI||RES.stage||RES.idx>=3||state!=='play'||TR||P.dead||wave<VWAVE[RES.idx]||toSpawn>0||upDelay>0||offered<wave)return;
+ for(const e of ents)if(e.team==='light'&&!e.dead&&!e.d.hh)return;
  startCut(RES.idx)}
-function startCut(vi){CUT={vi,t:0,ph:0,save:pos(P).clone(),ents:[]};state='cut';RES.stage='cut';fadeTo(1);$('hud').hidden=true;$('touch').hidden=true;document.body.classList.add('cine');P.wp=1;holdAtk=false;aegHold=false;CUT.al=ents.filter(e=>e.ally);ents=ents.filter(e=>!e.ally);for(const a of CUT.al)a.g.visible=false}
+function startCut(vi){CUT={vi,t:0,ph:0,save:pos(P).clone(),ents:[]};state='cut';RES.stage='cut';fadeTo(1);$('hud').hidden=true;$('touch').hidden=true;document.body.classList.add('cine');P.wp=1;holdAtk=false;aegHold=false;CUT.al=ents.filter(e=>(e.ally||e.d.hh)&&!e.dead);ents=ents.filter(e=>!CUT.al.includes(e));for(const a of CUT.al)a.g.visible=false;planT=0;for(const cm of CMD.values())cm.rdy=false}
 function cutTick(dt){const c=CUT,v=VAS[c.vi];c.t+=dt;
  if(c.ph===0&&c.t>=.55){c.ph=1;clearTransient();setLevel(c.vi+1);P.g.visible=false;c.m=spawnVassal(c.vi,0,-1);c.ents.push(c.m);
   v.cut.forEach((t,i)=>{const a=i/v.cut.length*TAU+.4;c.ents.push(spawnAtLv(t,Math.sin(a)*6.5,-1+Math.cos(a)*5.5))});fadeTo(0);setSub(v.sub[0]);sfx('wave')}
@@ -2240,24 +2241,36 @@ function cutTick(dt){const c=CUT,v=VAS[c.vi];c.t+=dt;
   banner('Открыт проход: '+v.hall,0,1);toast(`${v.name} ждёт помощи — иди к светящемуся проходу`);CUT=null;clock.getDelta()}}
 function enterHall(vi){startTR(()=>{clearTransient();setLevel(vi+1);TPORT[vi].on=false;HPORT[vi].on=false;
  const p=pos(P);p.set(0,0,ZS-2.4);P.g.rotation.y=Math.PI;P.kx=P.kz=0;P.sit=0;P.dash=0;placeAllies();
- RES.vas=spawnVassal(vi,0,-3);RES.stage='hall';RES.cur=vi;RES.q=VAS[vi].waves.map(a=>a.slice());RES.gap=2;RES.hallT=16;banner(VAS[vi].hall);sfx('wave')})}
-function hallTick(dt){if(RES.stage!=='hall')return;let alive=0;for(const e of ents)if(e.team==='light'&&!e.dead)alive++;
- RES.gap-=dt;RES.hallT-=dt;
- if(RES.q.length&&RES.gap<=0&&(alive<=1||RES.hallT<=0)){const grp=RES.q.shift();grp.forEach((t,i)=>spawnEnemy(t,i%3));RES.gap=3;RES.hallT=18;sfx('horn',0,.5);if(!RES.q.length)banner('Последний натиск!',0,1)}
- if(!RES.q.length&&!alive&&RES.gap<=0)hallWon()}
-function hallWon(){const v=VAS[RES.cur],m=RES.vas;RES.stage='won';if(m&&!m.dead){m.rescue=0;m.downT=0;m.hp=m.max;RES.allies.push(m)}
- banner(v.oath);sfx('up');P.hp=Math.min(P.max,P.hp+P.max*.3);const hp=HPORT[RES.cur];hp.on=true;hp.g.visible=true;upDelay=2.4;
+ placeHeroes();RES.vas=spawnVassal(vi,0,-3);RES.stage='hall';RES.cur=vi;RES.q=VAS[vi].waves.map(a=>CMD.size?a.slice(0,Math.ceil(a.length*.6)):a.slice());RES.gap=2;RES.hallT=16;RES.tail=0;waveOn=true;ordT=1.5;banner(VAS[vi].hall);sfx('wave')})}
+function hallTick(dt){if(RES.stage!=='hall')return;let alive=0;for(const e of ents)if(e.team==='light'&&!e.dead&&!e.d.hh)alive++;
+ RES.gap-=dt;RES.hallT-=dt;ordT-=dt;if(!RES.q.length)RES.tail+=dt;
+ const L=shopList(LVI),mine=orderQ.some(o=>L.some(x=>x[0]===o.u)),oi=mine?orderQ.findIndex(o=>L.some(x=>x[0]===o.u)&&(!CAP[o.u]||aliveOf(o.u)<CAP[o.u])):-1;
+ if(oi>=0&&ordT<=0&&alive<30){const o=orderQ.splice(oi,1)[0],e=spawnEnemy(o.u,o.d);e.owner=o.s;ordT=.35;alive++}
+ if(RES.q.length&&RES.gap<=0&&(alive<=1||RES.hallT<=0)){const grp=RES.q.shift();grp.forEach((t,i)=>spawnEnemy(t,i%3));alive+=grp.length;RES.gap=3;RES.hallT=18;sfx('horn',0,.5);if(!RES.q.length)banner('Последний натиск!',0,1)}
+ if(!RES.q.length&&!alive&&!mine&&RES.gap<=0)hallWon()}
+function hallWon(){const v=VAS[RES.cur],m=RES.vas;RES.stage='won';waveOn=false;refundOrders(0);if(m&&!m.dead){m.rescue=0;m.downT=0;m.hp=m.max;RES.allies.push(m)}
+ banner(v.oath,0,0,1);nev(['B',v.name+' присягнул рыцарю',0,0]);sfx('up');P.hp=Math.min(P.max,P.hp+P.max*.3);const hp=HPORT[RES.cur];hp.on=true;hp.g.visible=true;upDelay=2.4;
  if(m)ring(pos(m).x,pos(m).z,v.col,3.5,.8);toast('Проход назад в тронный зал открыт — он у входа')}
 function returnThrone(){const vi=RES.cur;startTR(()=>{clearTransient();setLevel(0);HPORT[vi].on=false;const tp=TPORT[vi];tp.on=false;
  pos(P).set(tp.x+Math.sin(tp.ry)*2.6,0,tp.z+Math.cos(tp.ry)*2.6);P.kx=P.kz=0;placeAllies();
- RES.idx++;RES.nextT=T+300;RES.stage='';RES.vas=null;nextWaveT=3;banner('Тронный зал',0,1)})}
-function portalTick(dt){for(const p of portals){if(!p.on||p.lvl!==LVI)continue;p.pm.opacity=.4+.2*Math.sin(VT*4);p.rg.rotation.z+=dt;if(Math.random()<dt*8)burst(p.x+(Math.random()-.5)*2,.4,p.z+(Math.random()-.5)*2,'void',1,1,-2,1,1.4);
-  if(!TR&&state==='play'&&P&&!P.dead&&Math.hypot(pos(P).x-p.x,pos(P).z-p.z)<1.8+P.r*.5){sfx('dash');if(p.to==='hall')enterHall(p.vi);else returnThrone()}}}
+ placeHeroes();RES.idx++;RES.stage='';RES.vas=null;nextWaveT=3;planStart();banner('Тронный зал',0,1)})}
+function portalVis(dt){NMUTE++;for(const p of portals){if(!p.on||p.lvl!==LVI)continue;p.pm.opacity=.4+.2*Math.sin(VT*4);p.rg.rotation.z+=dt;if(Math.random()<dt*8)burst(p.x+(Math.random()-.5)*2,.4,p.z+(Math.random()-.5)*2,'void',1,1,-2,1,1.4)}NMUTE--}
+function portalTick(){if(TR||state!=='play'||!P||P.dead)return;for(const p of portals)if(p.on&&p.lvl===LVI&&Math.hypot(pos(P).x-p.x,pos(P).z-p.z)<1.8+P.r*.5){sfx('dash');if(p.to==='hall')enterHall(p.vi);else returnThrone();return}}
 function resetRescue(){endExec();if(LVI)setLevel(0);for(const p of portals){p.on=false;p.g.visible=false}for(const z of zones)dropTele(z.te);zones=[];CUT=null;TR=null;fadeTo(0);
- Object.assign(RES,{idx:0,nextT:300,stage:'',cur:-1,q:[],gap:0,hallT:0,vas:null,allies:[]})}
-function vasText(){if(NET)return '';if(RES.stage==='portal')return 'Проход открыт: '+VAS[RES.idx].hall;if(RES.stage==='hall'||RES.stage==='won')return VAS[RES.cur].hall+(RES.stage==='won'?' — свободна':'');
- const al=RES.allies.filter(a=>!a.dead).map(a=>a.d.name).join(', ');
- return (al?'Вассалы: '+al+'. ':'')+(RES.idx<3?'Вести от вассала через '+fmt(Math.max(0,RES.nextT-T)):'')}
+ if(NET)NET.fd=0;Object.assign(RES,{idx:0,stage:'',cur:-1,q:[],gap:0,hallT:0,tail:0,mask:0,vas:null,allies:[]})}
+function vasText(){const st=RES.stage;if(st==='cut')return '';if(st==='portal')return 'Проход открыт: '+VAS[RES.idx].hall;if(st==='hall'||st==='won')return VAS[RES.cur].hall+(st==='won'?' — свободна':'');
+ const al=(isClient()?VAS.filter((v,i)=>RES.mask>>i&1).map(v=>TYPES[v.type].name):RES.allies.filter(a=>!a.dead).map(a=>a.d.name)).join(', ');
+ return (al?'Вассалы: '+al+'. ':'')+(RES.idx<3?`Вести от вассала — после ${VWAVE[RES.idx]}-й волны`:'')}
+// heroes of the order walk with the battle from hall to hall
+function placeHeroes(){let k=0;for(const e of ents){if(!e.d.hh||e.dead)continue;interrupt(e);const D=DOORS[k%3],p=pos(e);if(LVI)p.set(D.wx+(k>2?1.6:0),0,D.wz+.4);else p.set((k%3-1)*2.4,0,15.4*MS);Object.assign(e,{wp:null,kx:0,kz:0,air:0,vy:0,st:'',stT:0});e.h.body.rotation.x=0;k++}}
+/* what the commanders may buy: every hall has troops of its own */
+const HSPEC=[[['ballista','Баллиста',8],['rxbow','Пулемётчик',4]],[['exorc','Экзорцист',5],['torch','Факельщик',4]],[['duel','Дуэлянт',5],['hound','Гончая',2]]],HBASE=['sword','lance','xbow','bomb','heavy','priest','banner','net'];
+let HSHOP=null;
+function shopList(l){if(!l)return SHOP;if(!HSHOP)HSHOP=HSPEC.map(a=>a.concat(HBASE.map(t=>SHOP.find(x=>x[0]===t))));return HSHOP[l-1]||SHOP}
+function shopLvl(){return RES.stage==='cut'||RES.stage==='portal'?RES.idx+1:RES.stage==='hall'?LVI:0}
+const doorN=l=>l?['Слева','Центр','Справа']:DOORN;
+const priceOf=u=>{for(let l=0;l<4;l++){const it=shopList(l).find(x=>x[0]===u);if(it)return it[2]}return 0};
+function refundOrders(l){const L=shopList(l);orderQ=orderQ.filter(o=>{if(L.some(x=>x[0]===o.u))return true;const c=CMD.get(o.s);if(c)c.pts+=priceOf(o.u);return false})}
 
 /* ================= defeat: the pyres of the order, and what is left in the ashes ================= */
 let EX=null;
@@ -2303,7 +2316,7 @@ HALLS[4]=EXH;
 const ROPE=M(0x3a2610,{metalness:0,roughness:1}),ropeG=new THREE.TorusGeometry(1,.075,5,18);
 function rope(g,y,rx,rz,z){for(let i=0;i<3;i++){const o=mesh(ropeG,ROPE,0,y+i*.085,z,g);o.rotation.set(Math.PI/2+(i-1)*.05,0,(i-1)*.04);o.scale.set(rx,rz,.6);o.castShadow=true}}
 // after the last blow: the scene plays for the host and, by the same message, for every commander
-function fallen(){const vs=[];if(!NET){for(const a of RES.allies)if(!vs.includes(a.type))vs.push(a.type);if(RES.stage==='hall'&&RES.vas&&!vs.includes(RES.vas.type))vs.push(RES.vas.type)}overMsg();startExec(vs,over)}
+function fallen(){const vs=[];for(const a of RES.allies)if(!vs.includes(a.type))vs.push(a.type);if(RES.stage==='hall'&&RES.vas&&!vs.includes(RES.vas.type))vs.push(RES.vas.type);overMsg(vs);startExec(vs,over)}
 function startExec(vs,done){EX={t:-.65,vs,done,sh:-1,f:0,heat:0,cast:[],chars:[],c:new THREE.Vector3(0,4,14),l:new THREE.Vector3(0,3,0),cut:1,burnT:0,heart:0};state='exec';fadeTo(1);holdAtk=false;aegHold=false;TR=null;
  for(const id of['hud','touch','cmd','boss'])$(id).hidden=true;$('thrH').className='';document.body.classList.add('cine');setSub('');$('skip').hidden=false;$('skip').textContent=isTouch?'Пропустить':'Пропустить · Пробел'}
 function exBuild(){const x=EX;clearTransient();for(const e of ents)if(e!==P){disposeEnt(e);e.gone=1}ents=[];for(const f of fx)scene.remove(f.m);fx=[];if(isClient())for(const k in cPools){for(const o of cPools[k])k==='t'?dropTele(o):scene.remove(o);cPools[k]=[]}
@@ -2526,7 +2539,7 @@ function start(){
  waveOn=false;orderQ=[];for(const c of CMD.values()){c.hero=null;c.val=0;c.pts=8;c.rdy=false}
  IT=introSeen?4.5:0;shotI=-1;burstDone=false;introSlow=0;state='intro';netSend({t:'start',it:IT});document.body.classList.toggle('net',!!NET);document.body.classList.add('cine');$('skip').hidden=false;$('skip').textContent=isTouch?'Пропустить':'Пропустить · Пробел';clock.getDelta();
 }
-function overMsg(){const LB=P&&P.lastBy,HN=LB&&LB.d&&LB.d.hh?LB.d.name:'';netSend({t:'over',T:T|0,w:wave,k:kills,by:LB&&CMD.get(LB.owner)?CMD.get(LB.owner).name:'',hero:HN?1:0,hn:HN})}
+function overMsg(vs){const LB=P&&P.lastBy,HN=LB&&LB.d&&LB.d.hh?LB.d.name:'';netSend({t:'over',vs,T:T|0,w:wave,k:kills,by:LB&&CMD.get(LB.owner)?CMD.get(LB.owner).name:'',hero:HN?1:0,hn:HN})}
 function over(){
  state='over';const b=getBest(),nb=T>b;if(nb)sSet('dk-best',T|0);
  $('oT').textContent=fmt(T);$('oW').textContent=wave;$('oK').textContent=kills;$('oC').textContent=bestCombo;
@@ -2671,12 +2684,12 @@ function update(dt){
   if(o.t<=0)scene.remove(o.m)}
  orbs=orbs.filter(o=>o.t>0);
  if(LVI===0){if(!RES.stage)waves(dt)}else hallTick(dt);
- rescueCheck();portalTick(dt);zonesTick(dt);
+ rescueCheck();portalTick();zonesTick(dt);
  // music intensity
  const al2=ents.some(e=>e.team==='light'&&!e.dead);musI=P&&P.ph2&&al2?1:ents.some(e=>(e.type==='champ'||e.d.hh)&&!e.dead)?1:al2?Math.min(.88,.6+wave*.03):.35;
 }
 function visuals(dt){
- VT+=dt;
+ VT+=dt;portalVis(dt);
  fxUpdate(dt);numsUpdate(dt);
  for(let i=0;i<EMB;i++){embP[i*3+1]+=dt*(.15+(i%5)*.06);embP[i*3]+=Math.sin(VT*.5+i)*dt*.2;if(embP[i*3+1]>11*MS)embP[i*3+1]=0}
  embG.attributes.position.needsUpdate=true;
@@ -2711,7 +2724,7 @@ function visuals(dt){
  else if(state==='upgrade'){{const pt=W/H<1;camT.set(p.x,3.4,p.z+(pt?14.5:11.4));look.set(p.x,pt?.7:1.75,p.z)}}
  else if(state==='menu'){const as=W/H,pt=as<1,d=pt?Math.min(13.5,8.2+(1-as)*8):8.3,sh=pt?0:Math.min(2.9,(as-.7)*2.5),sw=Math.sin(VT*.17);camT.set(THR.x+1.5+sw*1.1-sh*.75,2.5+Math.sin(VT*.13)*.3+(pt?.6:0),THR.z+d+Math.sin(VT*.11)*.35);look.set(THR.x-sh,pt?1.7:3.75,THR.z);kc=1.6}
  else{camT.set(p.x,CH_,p.z+CZ_);look.set(p.x,1.3,p.z)}
- const k=1-Math.exp(-dt*(state==='upgrade'?3.5:kc));camera.position.lerp(camT,k);lookS.lerp(look,k);
+ const k=camCut?1:1-Math.exp(-dt*(state==='upgrade'?3.5:kc));camCut=0;camera.position.lerp(camT,k);lookS.lerp(look,k);
  if(shake>0){shake=Math.max(0,shake-dt);const s=shake*.9;camera.position.x+=(Math.random()-.5)*s;camera.position.y+=(Math.random()-.5)*s}
  camera.lookAt(lookS);
  moonL.position.set(p.x-26,30,p.z+4);moonL.target.position.set(p.x,0,p.z);
@@ -2766,7 +2779,7 @@ function netSend(m,noRelay){if(!isHost())return;const brk=new Set(),str=m.t==='s
  for(const c of NET.conns.values()){if(c.mq){brk.add(c.mq);continue}sendTo(c,m,str)}
  if(brk.size&&!noRelay){let mm=m;if(m.t==='s'){mm=Object.assign({},m,{ev:NET.mqEv.splice(0).concat(m.ev)})}const s=JSON.stringify({all:1,m:mm});for(const b of brk)try{b.publish(MT(NET.code)+'/d',s)}catch(e){}}
  else if(brk.size&&m.t==='s')NET.mqEv.push(...m.ev)}
-const TI=Object.keys(TYPES),STL=['','wind','aim','charge','stun','slam','rec','cast','atk','dash','leap'];
+const TI=Object.keys(TYPES),STL=['','wind','aim','charge','stun','slam','rec','cast','atk','dash','leap','ign','flame','burst','wind2'],RSTG=['','cut','portal','hall','won'];
 const SLOTC=[0xd0a040,0x3a7bd5,0x2e9e5b,0xd5602a],SLOTCSS=['#d0a040','#5a9bf5','#4ece7b','#f5803a'];
 const SHOP=[['bless','Благословение',5],['sword','Мечник',2],['lance','Копейщик',3],['xbow','Арбалетчик',3],['net','Сетник',3],['bomb','Бомбардир',4],['heavy','Тяжёлый',5],['priest','Жрец',5],['banner','Знаменосец',4],['champ','Чемпион',16]];
 const DOORN=['Юг','Восток','Запад'];
@@ -2824,15 +2837,15 @@ function hostMsg(c,d){if(!d||typeof d!=='object')return;
   let s=1;while(CMD.has(s))s++;c.slot=s;NET.conns.set(s,c);
   CMD.set(s,{s,name:clean(d.n)||'Командир '+s,pts:8,val:0,rdy:false,hero:null,door:0});
   c.send({t:'w',s,code:NET.code});lobbyRender();toast(`${CMD.get(s).name} вступил в орден`);
-  if(['intro','play','upgrade','pause'].includes(state))c.send({t:'start',it:8.6});return}
+  if(['intro','play','upgrade','pause','cut'].includes(state))c.send({t:'start',it:8.6});return}
  const s=c.slot,cm=CMD.get(s);if(!cm)return;
- if(d.t==='buy'){const it=SHOP.find(x=>x[0]===d.u),door=[0,1,2].includes(d.d)?d.d:0;if(!it||cm.pts<it[2])return;
+ if(d.t==='buy'){const sl=shopLvl(),it=shopList(sl).find(x=>x[0]===d.u),door=[0,1,2].includes(d.d)?d.d:0;if(!it||cm.pts<it[2])return;if(RES.stage==='hall'&&RES.tail>20){try{sendTo(c,{t:'no',m:'Зал почти отбит: подкрепления уже не успеют'})}catch(e){}return}
   if(it[0]==='bless'){if(BR.some(b=>b.bless))return;cm.pts-=it[2];for(const b of BR){b.blessT=15;b.burnT=0}bridgeTick(0);sfx('bless',0);banner(`${cm.name} благословил мосты`,0,1);return}
   const why=buyBlock(it[0],s);if(why){try{sendTo(c,{t:'no',m:why})}catch(e){}return}if(it[0]==='champ')champWave=wave;
-  cm.pts-=it[2];cm.door=door;orderQ.push({u:it[0],d:door,s});toast(`${cm.name} → ${it[1]} (${DOORN[door]})`)}
+  cm.pts-=it[2];cm.door=door;orderQ.push({u:it[0],d:door,s});toast(`${cm.name} → ${it[1]} (${doorN(sl)[door]})`)}
  else if(d.t==='rdy'){cm.rdy=!cm.rdy}
  else if(d.t==='door'){cm.door=[0,1,2].includes(d.d)?d.d:0}
- else if(d.t==='hero'){const k=['hero','hinq','htem','hpri'].includes(d.k)?d.k:'hero';if(cm.val>=100&&!cm.hero&&(state==='play'||state==='intro')&&P&&!P.dead){
+ else if(d.t==='hero'){const k=['hero','hinq','htem','hpri'].includes(d.k)?d.k:'hero';if(cm.val>=100&&!cm.hero&&(state==='play'||state==='intro')&&!TR&&P&&!P.dead){
   const e=spawnEnemy(k,cm.door),D=TYPES[k];e.spd=D.spd;e.dn=e.kn=null;e.owner=s;e.slot=s;e.hp=e.max=Math.round(D.hp*(1+.1*(wave-1)));e.dmg=D.dmg*(1+.06*(wave-1));e.m=1+.08*(wave-1);e.inp={};
   const cp=e.g.getObjectByName('cape');if(cp)cp.material.color.setHex(SLOTC[s]);cm.hero=e;cm.val=0;banner(`${D.name} ${cm.name} вступает в бой!`);sfx('wave')}}
  else if(d.t==='i'){if(cm.hero&&!cm.hero.dead){const I=cm.hero.inp;if((d.q|0)<(I.q|0))return;I.q=d.q|0;if(cm.hero.dn==null){cm.hero.dn=d.dn|0;cm.hero.kn=d.kn|0}I.mx=+d.mx||0;I.mz=+d.mz||0;I.ang=+d.ang||0;I.atk=!!d.atk;I.blk=!!d.blk;I.dn=d.dn|0;I.kn=d.kn|0}}
@@ -2846,7 +2859,8 @@ function hostNet(dt){
  if(!NET.conns.size){NE.length=0;return}
  netT-=dt;if(netT>0)return;netT=EX?.5:.05;
  const E=[];
- for(const e of ents){if(e.gone||EX)continue;const p=pos(e);let f=0;
+ for(const e of CUT&&CUT.al?ents.concat(CUT.al):ents){if(e.gone||EX)continue;const p=pos(e);let f=0;
+  if(CUT&&CUT.al.includes(e))f|=1024;if(e.downT>0)f|=2048;
   if(e._mv)f|=1;if(e.falling)f|=128;if(e.arm==='raise')f|=2;if(e.swing>0)f|=4;if(e.dead)f|=8;if(e===P?P.blk:e.guard)f|=16;if(e.hit>.07)f|=32;if(e.shield>0)f|=64;if(e.air||(isClient()?0:pos(e).y>.3&&e.dead))f|=256;if(e.grabbed)f|=512;
   const r=[e.id,TI.indexOf(e.type),Math.round(p.x*50),Math.round(p.z*50),Math.round(e.g.rotation.y*100),Math.round(Math.max(0,e.hp)),Math.round(e.max),f,Math.max(0,STL.indexOf(e.st)),e.dead?Math.round(e.dt*100):0,Math.round(p.y*50)];
   if(e===P)r.push(Math.round(Math.max(0,P.atk||0)*1000),P.ci|0,P.spin>0?1:0,P.dash>0?1:0,P.inv>0?1:0,(P.grab?1:0)|(P.roar>0?2:0)|(P.throwT>0?4:0)|(P.sit?8:0)|(P.netT>0?16:0));
@@ -2854,11 +2868,12 @@ function hostNet(dt){
   else if(e.d.hh)r.push(e.slot,(e.inp&&e.inp.q)|0);
   E.push(r)}
  const ch=ents.find(e=>e.type==='champ'&&!e.dead);
- const h={ph:P&&P.ph2?1:0,br:BR.map(b=>(b.burn?1:0)|(b.col?2:0)|(b.bless?4:0)),cc:Object.fromEntries(Object.keys(CAP).map(t=>[t,countType(t)])),cw:champWave===wave?1:0,w:wave,T:+T.toFixed(1),k:kills,st:state==='pause'?'play':state,it:+IT.toFixed(2),dr:doors[0].open?1:0,si:+siegeI.toFixed(2),sh:+shake.toFixed(2),
+ const alm=RES.allies.reduce((m,a)=>a.dead?m:m|1<<a.vi,0);
+ const h={L:LVI===4?0:LVI,po:portals.reduce((m,p,i)=>p.on?m|1<<i:m,0),fd:TR&&!TR.m||CUT&&(CUT.ph===0||CUT.ph===2)?1:0,ct:CUT?[CUT.vi,CUT.ph,+CUT.t.toFixed(1)]:0,sl:shopLvl(),rs:[RSTG.indexOf(RES.stage),RES.idx,Math.max(0,RES.cur),alm,RES.stage==='hall'&&RES.tail>20?1:0],ph:P&&P.ph2?1:0,br:BR.map(b=>(b.burn?1:0)|(b.col?2:0)|(b.bless?4:0)),cc:Object.fromEntries(Object.keys(CAP).map(t=>[t,countType(t)])),cw:champWave===wave?1:0,w:wave,T:+T.toFixed(1),k:kills,st:state==='pause'?'play':state,it:+IT.toFixed(2),dr:doors[0].open?1:0,si:+siegeI.toFixed(2),sh:+shake.toFixed(2),
   lv:UPS.map(u=>lv[u.id]).join(''),pt:Math.ceil(planT),pw:planWait()?1:0,wo:waveOn?1:0,ch:ch?+(ch.hp/ch.max).toFixed(3):-1,
   cm:[...CMD.values()].map(c=>({s:c.s,n:c.name,p:Math.floor(c.pts),v:Math.floor(c.val),r:c.rdy?1:0,h:c.hero&&!c.hero.dead?c.hero.id:0,q:orderQ.filter(o=>o.s===c.s).map(o=>o.u)}))};
- const m={t:'s',h,E,tl:[...TELES].filter(t=>t.s).map(t=>t.s),b:bolts.map(b=>[Math.round(b.m.position.x*50),Math.round(b.m.position.z*50),Math.round(b.m.rotation.y*100)]),
-  r:rocks.filter(r=>r.m).map(r=>[Math.round(r.m.position.x*50),Math.round(r.m.position.y*50),Math.round(r.m.position.z*50)]),o:orbs.map(o=>[Math.round(o.m.position.x*50),Math.round(o.m.position.z*50)]),ev:NE.splice(0)};
+ const m={t:'s',n:NET.sn=(NET.sn||0)+1,h,E,tl:[...TELES].filter(t=>t.s).map(t=>t.s),b:bolts.map(b=>[Math.round(b.m.position.x*50),Math.round(b.m.position.z*50),Math.round(b.m.rotation.y*100),b.big?1:b.net?2:b.vas?3:b.ref?4:0]),
+  r:rocks.concat(pillars).filter(r=>r.m).map(r=>[Math.round(r.m.position.x*50),Math.round(r.m.position.y*50),Math.round(r.m.position.z*50),r.bomb?1:0]),o:orbs.map(o=>[Math.round(o.m.position.x*50),Math.round(o.m.position.z*50)]),ev:NE.splice(0)};
  NET.mqTick^=1;netSend(m,!!NET.mqTick);
  const now=performance.now();for(const c of NET.conns.values())if(c.mq&&c.last&&now-c.last>12000)c.close();
 }
@@ -2934,7 +2949,7 @@ function predict(H,dt,snap){const r=snap&&snap.E.get(H.id);if(!r)return;
  const sq=r[12]|0;while(p_.hist.length&&p_.hist[0].q<=sq)p_.hist.shift();
  const t_={x:r[2]/50,z:r[3]/50};for(const h of p_.hist){t_.x+=h.dx;t_.z+=h.dz}clampHall(t_);
  const ex=t_.x-p_.x,ez=t_.z-p_.z;if(Math.hypot(ex,ez)>3){p_.x=t_.x;p_.z=t_.z}else{const kk=Math.min(1,dt*6);p_.x+=ex*kk;p_.z+=ez*kk}
- const w={x:p_.x,z:p_.z};clampHall(w);p_.x=w.x;p_.z=w.z;
+ const w={x:p_.x,z:p_.z};clampHall(w);if(OBS.length)resolveObs(w,H.r);p_.x=w.x;p_.z=w.z;
  H.g.position.x=p_.x;H.g.position.z=p_.z;H._mv=l>.1||p_.dash>0?1:0;if(typeof NET.ang==='number')H.g.rotation.y=NET.ang}
 function clientMsg(d){if(!d||typeof d!=='object'||!NET)return;NET.lastMsg=performance.now();
  if(d.t==='w'){if(NET.slot)return;NET.slot=d.s;mpMsg('');document.body.classList.add('client','net');$('menu').hidden=true;$('lobby').hidden=false;lobbyRender()}
@@ -2945,17 +2960,28 @@ function clientMsg(d){if(!d||typeof d!=='object'||!NET)return;NET.lastMsg=perfor
  else if(d.t==='PG'){const v=performance.now()-d.c;if(v>=0&&v<5000)NET.rtt=NET.rtt?NET.rtt*.7+v*.3:v}
  else if(d.t==='over'){$('oH').textContent='Победа ордена!';$('oT').textContent=fmt(d.T);$('oW').textContent=d.w;$('oK').textContent=d.k;$('oC').textContent='—';
   $('oU').textContent=d.by?(d.hero?`Тёмного рыцаря сразил ${(d.hn||'герой').toLowerCase()} ${d.by}.`:`Рыцаря добили солдаты командира ${d.by}.`):'Тёмный рыцарь пал.';
-  $('oB').textContent='Рыцарь может начать новую битву — ты подключишься автоматически.';$('again').hidden=true;startExec([],()=>{state='over';$('over').hidden=false;$('cmd').hidden=true;$('touch').hidden=true})}}
-function cBegin(it){endExec();
+  $('oB').textContent='Рыцарь может начать новую битву — ты подключишься автоматически.';$('again').hidden=true;startExec((Array.isArray(d.vs)?d.vs:[]).filter(t=>VAS.some(v=>v.type===t)),()=>{state='over';$('over').hidden=false;$('cmd').hidden=true;$('touch').hidden=true})}}
+function cBegin(it){resetRescue();
  for(const e of ents)disposeEnt(e);ents=[];CE.clear();GONE.clear();SB.length=0;P=null;lvA={};resetLv();NET.heroId=0;
  for(const r of cPools.r)scene.remove(r);for(const b of cPools.b)scene.remove(b);for(const o of cPools.o)scene.remove(o);for(const t of cPools.t)dropTele(t);cPools.r=[];cPools.b=[];cPools.o=[];cPools.t=[];
  closeDoors();for(const b of BR){b.burn=b.col=b.bless=false}for(const id of['menu','lobby','over','up','pause'])$(id).hidden=true;
  IT=it||0;shotI=-1;burstDone=false;introSlow=0;state='intro';document.body.classList.add('cine');$('skip').hidden=true;$('hud').hidden=true;$('cmd').hidden=true;
  NET.habK=null;habApply('hero');$('klL').textContent='рыцарей ордена пало';
  if(IT>=6){doBurstFx();introSlow=0}
- shopRender();clock.getDelta()}
+ NET.sl=0;shopRender();doorRender();clock.getDelta()}
 function cEndIntro(){setTimeout(()=>hint('Мосты над бездной','Солдаты идут к рыцарю по мостам — он может их поджечь или обрушить. «Благословение» защищает все мосты 15 секунд. Рыцарь — босс: он хватает и швыряет солдат, таранит строй, а на половине здоровья входит во вторую фазу. Чемпиона и героя-храмовника не схватить.'),2500);state='play';document.body.classList.remove('cine');setSub('');$('hud').hidden=false;$('cmd').hidden=false;}
-function onSnap(m){const now_=performance.now();if(NET.lst){const iv=now_-NET.lst;NET.iv=NET.iv?NET.iv*.9+iv*.1:iv;NET.jit=(NET.jit||0)*.9+Math.abs(iv-NET.iv)*.1;NET.idl=Math.max(45,Math.min(260,NET.iv*1.15+NET.jit*2.5+10))}NET.lst=now_;
+function cCutEnd(){state='play';CUT=null;setSub('');document.body.classList.remove('cine');$('hud').hidden=false;$('cmd').hidden=false}
+// follow the knight from hall to hall: level, portals, curtain, cutscene, shop
+function cLevel(h){if(EX)return;const po=h.po|0,rs=h.rs||[0,0,0,0,0];RES.stage=RSTG[rs[0]]||'';RES.idx=rs[1];RES.cur=rs[2];RES.mask=rs[3];RES.closed=rs[4];
+ portals.forEach((p,i)=>{const on=!!(po>>i&1);if(on!==p.on){p.on=on;p.g.visible=on&&p.lvl===LVI}});
+ const L=h.L|0;if(L!==LVI&&HALLS[L]!==undefined){SB.splice(0,SB.length-1);setLevel(L);NET.pr=null;for(const d of DD)d.t=Math.min(d.t,.01);
+  if(L&&!h.ct)setTimeout(()=>{if(LVI===L&&isClient())hint(VAS[L-1].hall,`Бой перешёл в этот зал. Мостов здесь нет, зато в магазине появились ${HSPEC[L-1].map(x=>x[1].toLowerCase()).join(' и ')}. Вассал не погибнет — бейте рыцаря.`)},900)}
+ if((h.fd|0)!==(NET.fd|0)){NET.fd=h.fd|0;fadeTo(NET.fd)}
+ if((h.sl|0)!==(NET.sl|0)){NET.sl=h.sl|0;shopRender();doorRender()}
+ if(h.ct&&state==='play'){state='cut';CUT={vi:h.ct[0],m:null};document.body.classList.add('cine');$('hud').hidden=true;$('cmd').hidden=true;$('touch').hidden=true}
+ else if(!h.ct&&state==='cut')cCutEnd();
+ if(state==='cut'){CUT.vi=h.ct[0];setSub(h.ct[1]!==1?'':h.ct[2]>3.8?'Рыцарь спешит на помощь. Готовьтесь встретить его там!':VAS[CUT.vi].sub[0])}}
+function onSnap(m){if(m.n&&NET.sn&&m.n<=NET.sn){for(const v of m.ev)playEv(v);return}NET.sn=m.n;const now_=performance.now();if(NET.lst){const iv=now_-NET.lst;NET.iv=NET.iv?NET.iv*.9+iv*.1:iv;NET.jit=(NET.jit||0)*.9+Math.abs(iv-NET.iv)*.1;NET.idl=Math.max(45,Math.min(260,NET.iv*1.15+NET.jit*2.5+10))}NET.lst=now_;
  SB.push({t:now_,E:new Map(m.E.map(r=>[r[0],r]))});if(SB.length>40)SB.shift();LS=m;LH=m.h;
  const h=m.h;if(P&&!EX&&!!h.ph!==!!P.ph2){P.ph2=h.ph;ph2Vis(!!h.ph)}if(h.br)BR.forEach((b,i)=>{const v=h.br[i]|0;b.burn=!!(v&1);b.col=!!(v&2);b.bless=!!(v&4)});
  wave=h.w;T=h.T;kills=h.k;siegeI=h.si;if(h.sh>.05)shake=Math.max(shake,h.sh*(myHero()?.7:.5));
@@ -2965,14 +2991,15 @@ function onSnap(m){const now_=performance.now();if(NET.lst){const iv=now_-NET.ls
  for(const v of m.ev)playEv(v);
  if(!$('lobby').hidden)lobbyRender();
  if(state==='intro'&&h.st==='intro'&&Math.abs(h.it-IT)>.35)IT=h.it;
- if(state==='intro'&&h.st!=='intro'&&h.st!=='menu')cEndIntro()}
+ if(state==='intro'&&h.st!=='intro'&&h.st!=='menu')cEndIntro();
+ cLevel(h)}
 function playEv(v){switch(v[0]){
  case'b':burst(v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],1);break;
  case'r':ring(v[1],v[2],v[3],v[4],v[5]);break;case's':sfx(v[1],v[2],v[3]);break;
  case'n':numAt(v[1],v[2],v[3],v[4],v[5]);break;case'd':decal(v[1],v[2],v[3]);break;
  case'B':banner(v[1],v[2],v[3],1);break;case'm':beam(new THREE.Vector3(v[1],v[2],v[3]),new THREE.Vector3(v[4],v[5],v[6]),v[7]);break;
  case'c':column(v[1],v[2]);break;case'x':explodeFx(v[1]);break;case'L':flashT=.5;sfx('thunder',null,.9);break}}
-const cPools={t:[],b:[],r:[],o:[]};
+const cPools={t:[],b:[],r:[],o:[]},BKIND=[[bg(.06,.06,.8),BOLTM,1.3],[bg(.16,.16,1.9),mat.steel,1.55],[netG,netM,1.4],[SBG,SBM,1.3],[bg(.06,.06,.8),RBM,1.3]];
 function clientFrame(dt){
  if(NET.slot){NET.hb=(NET.hb||0)-dt;if(NET.hb<=0){NET.hb=2;cSend({t:'hb'})}NET.pgT=(NET.pgT||0)-dt;if(NET.pgT<=0){NET.pgT=1;cSendFast({t:'pg',c:performance.now()})}if(performance.now()-NET.lastMsg>12000){leaveNet('Связь с рыцарем потеряна.');return}}
  if(state==='intro'){const prev=IT;IT+=dt*(introSlow>0?.3:1);if(introSlow>0)introSlow-=dt;introEvents(prev);if(!burstDone&&IT>=6)doBurstFx();
@@ -2986,10 +3013,12 @@ function clientFrame(dt){
  for(const [id,r] of b.E){let e=CE.get(id);
   if(!e){if(GONE.has(id))continue;e=spawn(TI[r[1]],r[2]/50,r[3]/50);e.id=id;CE.set(id,e);
    if(e.type==='player'){P=e;Object.assign(P,{atk:0,spin:0,dash:0,inv:0,ci:0,phase:0,hit:0});lvA={}}
+   if(e.d.vas)e.ally=1;
    if(e.d.hh){e.slot=r[11];const cp=e.g.getObjectByName('cape');if(cp)cp.material.color.setHex(SLOTC[r[11]]||SLOTC[1])}}
   if(e.gone)continue;
   const r0=a.E.get(id)||r;let da=(r[4]-r0[4])/100;da=Math.atan2(Math.sin(da),Math.cos(da));
   const f=r[7];
+  e.hid=!!(f&1024);if(e!==P)e.g.visible=!e.hid;e.downT=f&2048?1:0;
   e._air=!!(f&256);e.grabbed=!!(f&512);if(!(f&8)||e._air){e.g.position.set((r0[2]+(r[2]-r0[2])*k)/50,Math.max(0,r0[10]+(r[10]-r0[10])*Math.min(1,k))/50,(r0[3]+(r[3]-r0[3])*k)/50);e.g.rotation.y=r0[4]/100+da*Math.min(1,k)}
   e.hp=r[5];e.max=r[6];e._mv=f&1;e.arm=f&2?'raise':null;if(f&4)e.swing=.12;e.guard=!!(f&16);if((f&32)&&!e._h)e.hit=.14;e._h=f&32;e.shield=f&64?1:0;e.st=STL[r[8]]||'';
   if((f&8)&&!e.dead){e.dead=1;e.dt=r[9]/100}if(f&128){e.falling=1;if(!e.dead){e.dead=1;e.dt=0}}
@@ -2997,22 +3026,25 @@ function clientFrame(dt){
   if(e.type==='xbow'){if(r.length>11){if(!e.laser)e.laser=mesh(unitBox,LASM,0,0,0,scene);const fy=e.g.rotation.y,sx=pos(e).x+Math.sin(fy)*.7,sz=pos(e).z+Math.cos(fy)*.7;v3.set(sx,1.35,sz);const tg=new THREE.Vector3(r[11]/10,1.2,r[12]/10);e.laser.position.copy(v3).add(tg).multiplyScalar(.5);e.laser.lookAt(tg);e.laser.scale.set(.03+(1-r[13]/100/.85)*.03,.03,v3.distanceTo(tg))}else if(e.laser){scene.remove(e.laser);e.laser=null}}
   if(e.shield&&!e.bub){e.bub=mesh(sphG,bubM,0,1.05,0,e.g);e.bub.scale.setScalar(.95)}else if(!e.shield&&e.bub){e.g.remove(e.bub);e.bub=null}}
  for(const [id,e] of CE)if(!b.E.has(id)){disposeEnt(e);CE.delete(id);GONE.add(id);if(e===P)P=null}
- ents=[...CE.values()].filter(e=>!e.gone);
+ ents=[...CE.values()].filter(e=>!e.gone&&!e.hid);
  {const H0=myHero();if(H0&&state==='play'&&H0.st!=='leap'&&!H0._air&&!H0.grabbed)predict(H0,dt,SB[SB.length-1]);else NET.pr=null}
  for(const e of ents){if(e.dead){deadAnim(e,dt);continue}
   if(e===P){P.atk=Math.max(0,P.atk-dt*aSpd());for(const u of UPS){lvA[u.id]=lvA[u.id]||0;while(lvA[u.id]<lv[u.id]){lvA[u.id]++;VIS[u.id](P.h,lvA[u.id]);setShadows(P)}}animKnight(dt,!!P._mv);continue}
   e.swing=Math.max(0,e.swing-dt);
+  if(e.downT>0){e.h.body.rotation.x=-1.45;e.h.body.position.y=.15;continue}
+  if(e.st==='flame')flameFx(e);
   if(e.grabbed){e.h.body.rotation.x=-1.35;e.h.legL.rotation.x=Math.sin(VT*22)*.7;e.h.legR.rotation.x=-e.h.legL.rotation.x;continue}
   if(e._air&&e.st!=='leap'){e.h.body.rotation.x+=dt*8*e.side;continue}else if(e.h.body.rotation.x)e.h.body.rotation.x=0;
   pose(e,!!e._mv,dt)}
+ if(state==='cut'&&CUT){CUT.m=ents.find(e=>e.type===VAS[CUT.vi].type)||CUT.m;if(P)P.g.visible=false}
  // telegraphs, bolts, rocks, orbs from the newest snapshot
  const S=LS;
  S.tl.forEach((q,i)=>{let t=cPools.t[i];const kind=q[0]?'circ':'line',col=q[1]?'gold':'red';if(!t||t.k!==q[0]||t.c!==q[1]){if(t)dropTele(t);t=cPools.t[i]=tele(kind,col)}
   if(q[0])setCirc(t,q[2],q[3],q[4],q[5]);else setLine(t,q[2],q[3],q[4],q[5],q[6],q[7])});
  while(cPools.t.length>S.tl.length)dropTele(cPools.t.pop());
  const pool=(arr,n,mk)=>{while(arr.length<n)arr.push(mk());while(arr.length>n)scene.remove(arr.pop())};
- pool(cPools.b,S.b.length,()=>mesh(bg(.06,.06,.8),BOLTM,0,0,0,scene));S.b.forEach((q,i)=>{const m=cPools.b[i];m.position.set(q[0]/50,1.3,q[1]/50);m.rotation.y=q[2]/100});
- pool(cPools.r,S.r.length,()=>mesh(rockG,mat.stone2,0,0,0,scene));S.r.forEach((q,i)=>{const m=cPools.r[i];m.position.set(q[0]/50,q[1]/50,q[2]/50);m.rotation.x+=dt*5});
+ pool(cPools.b,S.b.length,()=>mesh(bg(.06,.06,.8),BOLTM,0,0,0,scene));S.b.forEach((q,i)=>{const m=cPools.b[i],K_=BKIND[q[3]|0]||BKIND[0];m.geometry=K_[0];m.material=K_[1];m.position.set(q[0]/50,K_[2],q[1]/50);m.rotation.set(q[3]===2?Math.PI/2:0,q[2]/100,q[3]===2?VT*9:0)});
+ pool(cPools.r,S.r.length,()=>mesh(rockG,mat.stone2,0,0,0,scene));S.r.forEach((q,i)=>{const m=cPools.r[i];m.geometry=q[3]?bombG:rockG;m.material=q[3]?mat.bomb:mat.stone2;m.position.set(q[0]/50,q[1]/50,q[2]/50);m.rotation.x+=dt*5});
  pool(cPools.o,S.o.length,()=>{const m=mesh(orbG,B(0xff4a64),0,.6,0,scene);mesh(orbH,A(0xff2040,.3),0,0,0,m);return m});S.o.forEach((q,i)=>{const m=cPools.o[i];m.position.set(q[0]/50,.6+Math.sin(VT*4+i)*.15,q[1]/50)});
  // hero input
  const H=myHero();
@@ -3031,8 +3063,9 @@ function cKey(e,down){if(!down)return;
  if(e.code==='KeyE'||e.code==='KeyQ'){CI.kn++;cInpT=0}
  if(e.code==='KeyH')$('heroB').click();
  const n={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9}[e.code];if(n!==undefined&&!myHero())buy(n)}
-function buy(i){const it=SHOP[i];if(it)cSend({t:'buy',u:it[0],d:NET.door|0})}
-function shopRender(){$('shop').innerHTML=SHOP.map((it,i)=>`<button data-i="${i}"><span>${it[1]}<small class="cap"></small></span><b>${it[2]}</b></button>`).join('')}
+function buy(i){const it=shopList(NET.sl|0)[i];if(it)cSend({t:'buy',u:it[0],d:NET.door|0})}
+function doorRender(){const N=doorN(NET.sl|0);[...$('doorSeg').children].forEach((b,i)=>{b.textContent=N[i]})}
+function shopRender(){$('shop').innerHTML=shopList(NET?NET.sl|0:0).map((it,i)=>`<button data-i="${i}"><span>${it[1]}<small class="cap"></small></span><b>${it[2]}</b></button>`).join('')}
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(+b.dataset.i)});
 $('doorSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NET)return;NET.door=+b.dataset.d;for(const x of $('doorSeg').children)x.className=x===b?'on':'';cSend({t:'door',d:NET.door})});
 const HDESC={hero:'Меч и щит. ЛКМ — удар, ПКМ — щит, E — Свет небес: лечит своих и отбрасывает тёмных.',hinq:'Арбалет, бой издалека. ЛКМ — выстрел, E — веерный залп из пяти болтов.',htem:'Боевой молот: медленно, но бьёт по площади. ЛКМ — удар молотом, E — Прыжок веры.',hpri:'Целительница. ЛКМ — луч света, держи ПКМ — лечение союзника, E — щиты всем рядом.'};
@@ -3045,11 +3078,11 @@ $('heroB').onclick=()=>cSend({t:'hero',k:heroK});$('rdyB').onclick=()=>cSend({t:
 function cHud(){if(!LH)return;setTxt('kLbl',LH.ph?'Тёмный рыцарь · Фаза II — Ярость':'Тёмный рыцарь · Фаза I');const h=LH,me=h.cm.find(c=>c.s===NET.slot);if(!me)return;
  $('cmN').textContent=me.n;$('cmN').style.color=SLOTCSS[me.s];setTxt('cmPts',String(me.p));
  const H=myHero();$('cmd').classList.toggle('min',!!H);
- const plan=h.pw||h.st==='upgrade';
+ const rs=RES.stage,hn=rs==='portal'?VAS[RES.idx].hall:rs?VAS[RES.cur].hall:'',plan=!rs&&(h.pw||h.st==='upgrade'),SL=shopList(NET.sl|0);setTxt('vasT',vasText());
  if(H)habApply(H.type);
- $('cmPh').textContent=H?`Ты в бою — ${H.d.name}: ${Math.ceil(H.hp)} / ${H.max}. ${HDESC[H.type]||''} Shift — рывок.`:plan?`Подготовка к волне ${h.w+1}: ${h.pt} с. Купленные солдаты выйдут в начале волны.`:h.wo?`Идёт волна ${h.w}. Купленные солдаты сразу выходят подкреплением.`:'Ждём следующую волну.';
- $('shop').querySelectorAll('button').forEach((b,i)=>{const it=SHOP[i],t=it[0],cap=CAP[t],n=h.cc?h.cc[t]|0:0;let off=me.p<it[2];
-  if(t==='champ')off=off||h.w<(plan?3:4)||h.cw&&!plan||n>=1;else if(t==='bless')off=off||(h.br||[]).some(v=>v&4);else if(cap)off=off||n>=cap;
+ $('cmPh').textContent=H?`Ты в бою — ${H.d.name}: ${Math.ceil(H.hp)} / ${H.max}. ${HDESC[H.type]||''} Shift — рывок.`:rs==='portal'?`Открыт проход: ${hn}. Закупайте отряды: они встретят рыцаря в этом зале.`:rs==='hall'?(RES.closed?`${hn}: последний натиск, подкрепления уже не успеют.`:`Бой за вассала: ${hn}. Купленные солдаты сразу входят в зал.`):rs==='won'?'Вассал спасён. Рыцарь возвращается в тронный зал.':plan?`Подготовка к волне ${h.w+1}: ${h.pt} с. Купленные солдаты выйдут в начале волны.`:h.wo?`Идёт волна ${h.w}. Купленные солдаты сразу выходят подкреплением.`:'Ждём следующую волну.';
+ $('shop').querySelectorAll('button').forEach((b,i)=>{const it=SL[i];if(!it)return;const t=it[0],cap=CAP[t],n=h.cc?h.cc[t]|0:0;let off=me.p<it[2];
+  if(t==='champ')off=off||h.w<(plan?3:4)||h.cw&&!plan||n>=1;else if(t==='bless')off=off||(h.br||[]).some(v=>v&4);else if(cap)off=off||n>=cap;if(RES.closed&&rs==='hall')off=true;
   b.disabled=off;const sm=b.querySelector('.cap');const txt=cap?` ${n}/${cap}`:t==='bless'&&(h.br||[]).some(v=>v&4)?' действует':'';if(sm.textContent!==txt)sm.textContent=txt});
  const cnt={};for(const u of me.q)cnt[u]=(cnt[u]||0)+1;$('cmQ').textContent=me.q.length?'В очереди: '+Object.entries(cnt).map(([u,n])=>`${TYPES[u].name} ×${n}`).join(', '):'';
  $('valf').style.width=me.v+'%';const can=me.v>=100&&!H&&h.st==='play';$('heroB').disabled=!can;$('heroB').classList.toggle('ready',can);$('heroB').textContent=H?'Герой в бою':'В бой героем (H)';
